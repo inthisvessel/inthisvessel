@@ -1,0 +1,106 @@
+/* Used by every page: colors, type and the menu. Change a color here and it changes everywhere. */
+:root {
+  --bg: #e8ebf1;
+  --bg-2: #dfe4ed;
+  --surface: rgba(255, 255, 255, 0.62);
+  --surface-solid: #f6f8fb;
+  --line: rgba(27, 35, 46, 0.1);
+  --ink: #1b232e;
+  --muted: #4b5563;
+  --faint: #667183;
+  --accent: #3d5a80;
+  --accent-dark: #2c435f;
+  --accent-ink: #fff;
+  --peri: #c7d3ec;
+  --blush: #eadfdd;
+  --mist: #cde2e6;
+  --teal: #4f7a86;
+  --warn: #a5533a;
+  --ok: #3f7a5a;
+  /* water, from the surface down */
+  --deep: #16233a;
+  --dark: #0b1018;
+  --display: "General Sans", "Figtree", system-ui, sans-serif;
+  --body: "Figtree", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+/* menu */
+.nav {
+  position: fixed;
+  inset: calc(12px + env(safe-area-inset-top, 0px)) 0 auto;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: min(1160px, calc(100% - 40px));
+  margin: auto;
+  padding: 6px 8px 6px 18px;
+  border-radius: 99px;
+  background: rgba(246, 248, 251, 0.9);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--ink);
+}
+.brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+  font: 500 18px var(--display);
+  white-space: nowrap;
+}
+.brand svg {
+  width: 24px;
+  height: 28px;
+}
+.nav nav {
+  display: flex;
+}
+.nav nav a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 99px;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nav nav a:hover,
+.nav nav a.on,
+.nav nav a[aria-current] {
+  background: var(--peri);
+}
+.skip {
+  position: fixed;
+  left: 16px;
+  top: -80px;
+  z-index: 50;
+  background: #fff;
+  color: var(--ink);
+  padding: 12px 20px;
+  border-radius: 99px;
+}
+.skip:focus {
+  top: 12px;
+}
+@media (max-width: 1080px) {
+  .nav .wide {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .nav {
+    padding-left: 14px;
+  }
+  .brand span {
+    display: none;
+  }
+  .nav nav a {
+    padding: 0 11px;
+    font-size: 14px;
+  }
+}
