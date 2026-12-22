@@ -2,8 +2,8 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2;
-/* what the visitor does, read back at the base; lives only in this page */
-const V={time:{},stages:new Set(),rules:[],pebbles:[],dropped:0,pace:'',lifted:0,owner:false,t1:0,t2:0,m1:0,m2:0,toys:[],turned:0,days:0,closed:0};
+/* what the visitor does, read back at the base; see visit.js */
+const {V,PACE,wearPebble,pebbleSvg,keep,stone}=Visit;
 
 /* run fn(dt, now) each frame while el is on screen */
 function whileSeen(el,fn){
@@ -15,18 +15,6 @@ function fit(cv,after){
   const c=cv.getContext('2d'),s={c,w:0,h:0};
   const size=()=>{const d=Math.min(devicePixelRatio||1,2);s.w=cv.clientWidth;s.h=cv.clientHeight;cv.width=s.w*d;cv.height=s.h*d;c.setTransform(d,0,0,d,0,0);after&&after(s)};
   const ro=new ResizeObserver(size);ro.observe(cv);size();return s;
-}
-
-/* ---------- pebbles: the stones at the base, one per tap, worn by how the visitor was moving ---------- */
-const PACE={
-  slow:{ink:[.40,.65,.70],fill:'#6e9ba6',w:1.14,h:.84},
-  steady:{ink:[.55,.66,.86],fill:'#8ba9d0',w:1,h:1},
-  quick:{ink:[.82,.60,.55],fill:'#c89f94',w:.74,h:.98}};
-/* turns: how often the hand changed direction, 0 to 1. More turns, a craggier stone. */
-function wearPebble(pace,turns){
-  const P=PACE[pace],j=3+turns*7,x=v=>((v-50)*P.w+50+(Math.random()-.5)*j).toFixed(1),y=v=>(62-(62-v)*P.h+(Math.random()-.5)*j*.6).toFixed(1),a=x(6),b=y(40),f=(62-3).toFixed(0);
-  return{pace,size:.86+Math.random()*.26,d:`M${a} ${b}C${x(4)} ${y(18)} ${x(28)} ${y(4)} ${x(54)} ${y(5)}S${x(96)} ${y(23)} ${x(94)} ${y(41)}S${x(70)} ${f} ${x(46)} ${f}S${x(8)} ${y(58)} ${a} ${b}Z`,
-    shine:`M${x(26)} ${y(24)}C${x(35)} ${y(15)} ${x(50)} ${y(13)} ${x(63)} ${y(15)}`};
 }
 
 /* ---------- rim: a still pool seen from just above, with ink and pebbles ---------- */
@@ -99,7 +87,7 @@ void main(){
     const g=wearPebble(pace,turns),lie=L+(Math.random()-.5)*B,p={...g,path:new Path2D(g.d),gleam:new Path2D(g.shine),x,y:Math.min(y,lie-60),lie,vy:1,a:(Math.random()-.5)*.8,vr:(Math.random()-.5)*.05,f:Math.random()*TAU,wet:0};
     if(calm){p.y=L+B+30+Math.random()*30;p.wet=1;p.a*=.4}
     pebbles.push(p);if(pebbles.length>16)pebbles.shift();
-    if(mine){V.pebbles.push(g);if(V.pebbles.length>24)V.pebbles.shift();V.pace=pace;V.dropped++}
+    if(mine)keep(g)
   }
   hero.addEventListener('click',e=>{
     if(e.target.closest('a'))return;const b=hero.getBoundingClientRect(),gap=e.timeStamp-lastTap;
@@ -374,10 +362,8 @@ void main(){
 }
 
 /* ---------- base: observe, then invite ---------- */
-const tint=['#8ba9d0','#c89f94','#6e9ba6','#3d5a80','#d3b5ac'];
-const stone=i=>`<svg viewBox="0 0 100 62"><path d="${['M6 40C4 18 28 4 54 5s42 18 40 36-24 18-48 18S8 58 6 40z','M5 36C8 12 34 6 58 8s38 14 36 32-20 18-46 18S2 56 5 36z','M8 44C2 22 24 8 46 5s46 10 48 32-22 22-44 22S12 60 8 44z'][i%3]}" fill="${tint[i%5]}"/><path d="M24 24c10-9 26-11 40-9" stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
 /* where the visit went: which section fills the middle of the screen, and any turning back */
-const PLACE={hero:'at the surface',how:'on the framework',care:'with the 214 referrals',try:'at the tracker',booth:'in the booth',principles:'on the principles',about:'getting to know me',resume:'in the résumé layers'};
+const PLACE={hero:'at the surface',work:'with the case studies',how:'on the framework',care:'with the 214 referrals',try:'at the tracker',booth:'in the booth',principles:'on the principles',about:'getting to know me',resume:'in the résumé layers'};
 setInterval(()=>{
   if(document.hidden)return;const el=document.elementFromPoint(innerWidth/2,innerHeight*.55),sec=el&&el.closest('section');
   if(sec&&PLACE[sec.id])V.time[sec.id]=(V.time[sec.id]||0)+.5;
@@ -393,7 +379,7 @@ const GIFT={
   'handed me a trinket':'The first thing you handed me was a trinket, the one thing here with no job to do. You notice small, lovely things.',
   'handed me the fraud line':'The first thing you handed me was the fraud line. You passed over dinner and went for the hard job.'};
 /* what lingering there suggests */
-const LINGER={hero:'You like to read the water before you get in.',how:'You wanted to know how I think before you saw what I’ve made.',care:'It’s hard to scroll past people who are waiting.',try:'You’d rather work a system than be told about it.',booth:'You wanted to feel the problem for yourself.',principles:'You look for what someone believes.',about:'You came for the work and stayed for the person.',resume:'You dig until you reach the bottom layer.'};
+const LINGER={hero:'You like to read the water before you get in.',work:'You went looking for the evidence.',how:'You wanted to know how I think before you saw what I’ve made.',care:'It’s hard to scroll past people who are waiting.',try:'You’d rather work a system than be told about it.',booth:'You wanted to feel the problem for yourself.',principles:'You look for what someone believes.',about:'You came for the work and stayed for the person.',resume:'You dig until you reach the bottom layer.'};
 /* the five things worth remembering about a visit; each earns one large pebble */
 function seenList(){
   const o=[],s=n=>n===1?'':'s',tap=n=>n?`${n} wrong tap${s(n)}`:'no wrong taps',lifted=Math.min(V.lifted,213),left=214-lifted;
@@ -407,8 +393,8 @@ function seenList(){
   }else if(V.t1)o.push(`You found your cue in the dark in ${V.t1.toFixed(1)} seconds, with ${tap(V.m1)}, on a remote with no names on its icons.`);
   if(V.pebbles.length){
     const one=V.dropped===1,mixed=new Set(V.pebbles.map(p=>p.pace)).size>1;
-    o.push(mixed?'You kept changing pace at the surface, so your pebbles came out in different shapes and colors. Nobody else has this set.'
-      :`${{slow:'You took your time at the surface',steady:'You kept an even pace at the surface',quick:'You moved quickly at the surface'}[V.pace]}, so your ${one?'pebble':'pebbles'} came out ${{slow:'wide and teal',steady:'round and blue',quick:'small and rose'}[V.pace]}. Nobody else has ${one?'this one':'this set'}.`);
+    o.push(mixed?'You kept changing pace in the water, so your pebbles came out in different shapes and colors. Nobody else has this set.'
+      :`${{slow:'You took your time in the water',steady:'You kept an even pace in the water',quick:'You moved quickly in the water'}[V.pace]}, so your ${one?'pebble':'pebbles'} came out ${{slow:'wide and teal',steady:'round and blue',quick:'small and rose'}[V.pace]}. Nobody else has ${one?'this one':'this set'}.`);
   }
   const long=Object.entries(V.time).filter(t=>t[1]>=2).sort((a,b)=>b[1]-a[1]),top=long.find(t=>t[0]!=='hero')||long[0];
   if(top)o.push(`You stayed longest ${PLACE[top[0]]}, about ${span(top[1])}. ${LINGER[top[0]]}`);
@@ -417,6 +403,7 @@ function seenList(){
 /* smaller pebbles: a quiet trace of each stop, kept in the pile and out of the list */
 function traces(){
   const t=Object.keys(PLACE).filter(k=>V.time[k]>=.5).map(k=>`You stopped ${PLACE[k]}.`);
+  for(const [k,n] of [['care','the care gap study'],['booth','the remote study'],['about','my whole story']])if(V.read[k]>=.9)t.push(`You read ${n} to the end.`);
   if(V.stages.size)t.push('You followed the current around the framework.');
   if(V.closed)t.push(V.closed===1?'You got one patient seen.':`You got ${V.closed} patients seen.`);
   if(V.rules.length)t.push(`You opened “${V.rules[V.rules.length-1]}”`);
@@ -433,7 +420,7 @@ function report(){
   /* insights first, then stops, then the visitor's own, exactly as they were dropped at the rim */
   $('#stones').innerHTML=o.map((x,i)=>btn(`Insight ${i+1}`,[1.22,1.06,1.28,1.1,1.18][i%5],stone(i),i*.07)).join('')
     +small.map((x,i)=>btn(`Stop ${i+1}`,[.72,.6,.78,.66][i%4],stone(i+2),.35+i*.05)).join('')
-    +V.pebbles.map((p,i)=>btn(`Pebble you dropped, ${i+1}`,PACE[p.pace].w*p.size*.6,`<svg viewBox="${50-50*PACE[p.pace].w} 0 ${100*PACE[p.pace].w} 62"><path d="${p.d}" fill="${PACE[p.pace].fill}"/><path d="${p.shine}" stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,.7+i*.06)).join('');
+    +V.pebbles.map((p,i)=>btn(`Pebble you dropped, ${i+1}`,PACE[p.pace].w*p.size*.6,pebbleSvg(p),.7+i*.06)).join('');
   const lines=o.concat(small,V.pebbles.map(p=>note[p.pace])),bs=$$('#stones button');
   const pick=b=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));$('#told').textContent=lines[bs.indexOf(b)]};
   bs.forEach(b=>{b.addEventListener('click',()=>pick(b));b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')pick(b)})});
@@ -441,7 +428,7 @@ function report(){
 }
 new IntersectionObserver(([e])=>{if(e.isIntersecting)report()},{threshold:.05}).observe($('#base'));
 new IntersectionObserver(([e])=>$('#stones').classList.toggle('in',e.isIntersecting),{threshold:.3}).observe($('.floor'));
-report();
+report();addEventListener('visit',report);
 
 const why=['Product design role','UX research role','Internship or new grad','Coffee chat','Just saying hi'];let reason=why[0];
 $('#pick').innerHTML=why.map((x,i)=>`<button type="button" aria-pressed="${!i}">${x}</button>`).join('');
@@ -454,8 +441,8 @@ $('#note').addEventListener('submit',e=>{
 });
 
 /* jar in the nav fills as you go down */
-const links=$$('.nav nav a');
+const links=$$('.nav nav a'),spots=$$('main>section'),group={work:'#work',how:'#work',care:'#work',try:'#work',booth:'#work',resume:'#resume',base:'#contact'};
 const depth=()=>{const p=clamp(scrollY/(document.documentElement.scrollHeight-innerHeight),0,1);$('#fill').setAttribute('y',28-26*p);
-  let on=null;links.forEach(a=>{if($(a.hash).getBoundingClientRect().top<innerHeight*.45)on=a});links.forEach(a=>a.classList.toggle('on',a===on))};
+  let at='';spots.forEach(x=>{if(x.getBoundingClientRect().top<innerHeight*.45)at=x.id});links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')===group[at]))};
 addEventListener('scroll',depth,{passive:true});depth();
 }

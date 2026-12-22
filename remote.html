@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Rethink the Remote · In This Vessel</title>
 <meta name="description" content="Case study: an accessibility audit and redesign of ProPresenter Remote. Primary control contrast raised from 2.7:1 to 7.8:1.">
-<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&f[]=satoshi@300,400,500,700&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="site.css">
 <style>
@@ -119,22 +119,29 @@
 .screen .pin{position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;color:#111;font:700 12px system-ui,sans-serif;display:grid;place-items:center;box-shadow:0 0 0 4px rgba(255,255,255,.25);z-index:5;transition:transform .3s}
 .screen .pin.on{transform:scale(1.35);box-shadow:0 0 0 6px rgba(255,160,96,.6)}
 </style>
+<link rel="stylesheet" href="vessel/pages.css">
+<link rel="canonical" href="https://inthisvessel.com/remote.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://inthisvessel.com/remote.html">
+<meta property="og:title" content="Rethink the Remote · In This Vessel">
+<meta property="og:description" content="Case study: an accessibility audit and redesign of ProPresenter Remote. Primary control contrast raised from 2.7:1 to 7.8:1.">
+<meta property="og:image" content="https://inthisvessel.com/vessel/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="vessel/icon.svg" type="image/svg+xml">
 </head>
 <body>
-<div class="nav">
-  <div class="wrap nav-in">
-    <a class="brand" href="index.html" aria-label="In This Vessel, home">
-      <svg class="vessel" viewBox="0 0 26 30" aria-hidden="true"><defs><clipPath id="vclip"><path d="M5 2h16v4c0 2 3 4 3 9v8a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-8c0-5 3-7 3-9z"/></clipPath></defs><g clip-path="url(#vclip)"><rect id="vfill" x="0" y="30" width="26" height="30" fill="var(--accent)" opacity=".55"/></g><path d="M5 2h16v4c0 2 3 4 3 9v8a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-8c0-5 3-7 3-9z" fill="none" stroke="var(--ink)" stroke-width="1.6"/></svg>
-      In This Vessel
-    </a>
-    <nav class="links glass" aria-label="Site"><a href="index.html#work">Work</a><a href="care-gap.html">Care Gap</a><a href="remote.html" aria-current="page">Remote</a><a href="about.html">About</a><a href="index.html#contact">Contact</a></nav>
-    <div class="status"><i class="dot"></i><span>Open to roles · Fall 2026</span></div>
-  </div>
-  <div class="readbar"></div>
-</div>
+<a class="skip" href="#read">Skip to the reading</a>
+<header class="vnav">
+  <a class="brand" href="index.html" aria-label="In This Vessel, home">
+    <svg viewBox="0 0 26 30" aria-hidden="true"><defs><clipPath id="jar"><path d="M5 2h16v4c0 2 3 4 3 9v8a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-8c0-5 3-7 3-9z"/></clipPath></defs><g clip-path="url(#jar)"><rect id="vfill" y="30" width="26" height="30" fill="#7f9fca"/></g><path d="M5 2h16v4c0 2 3 4 3 9v8a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-8c0-5 3-7 3-9z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+    <span>In This Vessel</span>
+  </a>
+  <nav aria-label="Site"><a href="index.html#work">Work</a><a class="x" href="care-gap.html">Care gap</a><a class="x" href="remote.html" aria-current="page">Remote</a><a href="about.html">About</a><a href="index.html#resume">Résumé</a><a href="index.html#contact">Contact</a></nav>
+</header>
+<div class="readbar" hidden></div>
 
 <main>
-  <section class="phero">
+  <section class="phero depth booth" data-page="booth">
     <div class="wrap">
       <a class="back" href="index.html#work">← All case studies</a>
       <div class="eyebrow">Accessibility · Redesign · Concept</div>
@@ -142,7 +149,9 @@
       <p class="lede">Keeping the booth's confidence and Renewed Vision's look, while making every control speak and every label scale.</p>
       <div class="ba glass" style="margin-top:32px;display:inline-flex"><span class="k">Primary control contrast ratio</span><div class="was"><small>Before</small><strong>2.7 : 1</strong></div><span class="to">→</span><div><small>After</small><strong>7.8 : 1</strong></div></div>
     </div>
+    <p class="tip">Tap the water to drop a pebble. It goes with you.</p>
   </section>
+  <span id="read"></span>
 
   <section class="wrap" id="try">
     <div class="proto glass" style="padding:32px">
@@ -338,11 +347,18 @@
       <a class="next glass" href="care-gap.html"><div><div class="eyebrow">Next case study</div><h3>Closing the Care Gap</h3><p class="muted" style="margin-top:8px">Health equity · Service design</p></div><span class="arr">→</span></a>
     </div>
   </section>
+
+  <section class="carry" aria-labelledby="carryH">
+    <h2 id="carryH">Your vessel</h2>
+    <p class="muted" id="carryP">Tap the water at the top of this page, and what you drop settles here.</p>
+    <a class="btn cta" href="index.html#contact">Go to the base</a>
+    <div class="floor"><div class="held" id="held" aria-hidden="true"></div><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M.8 0V30C.8 78 8 96 24 96H76C92 96 99.2 78 99.2 30V0"/></svg></div>
+  </section>
 </main>
 
 <footer>
   <div class="wrap foot">
-    <div><b style="color:var(--ink);font-family:var(--display);font-weight:500">In This Vessel</b><br>Behavioral product designer · Portfolio 2026</div>
+    <div><b style="color:var(--ink);font-family:var(--display);font-weight:500">In This Vessel</b><br>Behavioral product designer · Open to roles starting in 2026</div>
     <nav aria-label="Footer"><a href="index.html">Home</a><a href="care-gap.html">Closing the Care Gap</a><a href="remote.html">Rethink the Remote</a><a href="about.html">About</a><a href="https://www.linkedin.com/in/jennynegrete">LinkedIn</a></nav>
   </div>
 </footer>
@@ -396,5 +412,7 @@ pick('#hots [data-h]',b=>$$('#scr2 .pin').forEach(p=>p.classList.toggle('on',p.d
 $('#scr2 .pin[data-pin="1"]').classList.add('on');
 })();
 </script>
+<script src="vessel/visit.js"></script>
+<script src="vessel/pages.js"></script>
 </body>
 </html>

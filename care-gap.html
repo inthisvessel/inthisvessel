@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Closing the Care Gap · In This Vessel</title>
 <meta name="description" content="UX case study: researching and redesigning the specialist referral workflow at a free community clinic. Median referral time fell from 12+ months to 14 days.">
-<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&f[]=satoshi@400,500,700&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: one reading column with a sticky Double Diamond phase rail.
@@ -532,31 +532,30 @@ footer{padding-block:60px;color:var(--muted);font-size:13.5px}
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
 </style>
+<link rel="stylesheet" href="vessel/pages.css">
+<link rel="canonical" href="https://inthisvessel.com/care-gap.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://inthisvessel.com/care-gap.html">
+<meta property="og:title" content="Closing the Care Gap · In This Vessel">
+<meta property="og:description" content="UX case study: researching and redesigning the specialist referral workflow at a free community clinic. Median referral time fell from 12+ months to 14 days.">
+<meta property="og:image" content="https://inthisvessel.com/vessel/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="vessel/icon.svg" type="image/svg+xml">
 </head>
 <body>
-<header class="nav">
-  <div class="wrap nav-in">
-    <a class="brand" href="index.html" aria-label="In This Vessel, home">
-      <svg class="vessel" viewBox="0 0 26 30" aria-hidden="true"><defs><clipPath id="vclip"><path d="M5 2h16v4c0 2 3 4 3 9v8a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-8c0-5 3-7 3-9z"/></clipPath></defs><g clip-path="url(#vclip)"><rect id="vfill" x="0" y="30" width="26" height="30" fill="var(--accent)" opacity=".55"/></g><path d="M5 2h16v4c0 2 3 4 3 9v8a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-8c0-5 3-7 3-9z" fill="none" stroke="var(--ink)" stroke-width="1.6"/></svg>
-      In This Vessel
-    </a>
-    <nav class="links glass" aria-label="Site"><a href="index.html#work">Work</a><a href="care-gap.html" aria-current="page">Care Gap</a><a href="remote.html">Remote</a><a href="about.html">About</a><a href="index.html#contact">Contact</a></nav>
-    <div class="status"><i class="dot"></i><span>Open to roles · Fall 2026</span></div>
-  </div>
-  <nav class="wrap rail" aria-label="Case study phases">
-    <a href="#discover"><span>01</span>Discover</a>
-    <a href="#define"><span>02</span>Define</a>
-    <a href="#develop"><span>03</span>Develop</a>
-    <a href="#deliver"><span>04</span>Deliver</a>
-    <a href="#measure"><span>05</span>Measure</a>
-    <a href="#reflect"><span>06</span>Reflect</a>
-  </nav>
-  <div class="readbar"></div>
+<a class="skip" href="#read">Skip to the reading</a>
+<header class="vnav">
+  <a class="brand" href="index.html" aria-label="In This Vessel, home">
+    <svg viewBox="0 0 26 30" aria-hidden="true"><defs><clipPath id="jar"><path d="M5 2h16v4c0 2 3 4 3 9v8a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-8c0-5 3-7 3-9z"/></clipPath></defs><g clip-path="url(#jar)"><rect id="vfill" y="30" width="26" height="30" fill="#7f9fca"/></g><path d="M5 2h16v4c0 2 3 4 3 9v8a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-8c0-5 3-7 3-9z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+    <span>In This Vessel</span>
+  </a>
+  <nav aria-label="Site"><a href="index.html#work">Work</a><a class="x" href="care-gap.html" aria-current="page">Care gap</a><a class="x" href="remote.html">Remote</a><a href="about.html">About</a><a href="index.html#resume">Résumé</a><a href="index.html#contact">Contact</a></nav>
 </header>
+<div class="readbar" hidden></div>
 
 <main>
   <!-- HERO: the problem, felt in one glance -->
-  <section class="hero">
+  <section class="hero depth care" data-page="care">
     <div class="wrap">
       <a class="back" href="index.html#work">← All case studies</a>
       <div class="hero-split">
@@ -577,7 +576,17 @@ footer{padding-block:60px;color:var(--muted);font-size:13.5px}
         </figure>
       </div>
     </div>
+    <p class="tip">Tap the water to drop a pebble. It goes with you.</p>
   </section>
+  <nav class="rail" aria-label="Case study phases">
+    <a href="#discover"><span>01</span>Discover</a>
+    <a href="#define"><span>02</span>Define</a>
+    <a href="#develop"><span>03</span>Develop</a>
+    <a href="#deliver"><span>04</span>Deliver</a>
+    <a href="#measure"><span>05</span>Measure</a>
+    <a href="#reflect"><span>06</span>Reflect</a>
+  </nav>
+  <span id="read"></span>
 
   <section class="wrap" aria-label="Project snapshot">
     <div class="snap glass">
@@ -1007,11 +1016,18 @@ footer{padding-block:60px;color:var(--muted);font-size:13.5px}
       <a class="next glass" href="remote.html"><div><div class="eyebrow">Next case study</div><h3>Rethink the Remote</h3><p class="muted" style="margin-top:8px">Accessibility · Redesign · Concept</p></div><span class="arr" aria-hidden="true">→</span></a>
     </div>
   </section>
+
+  <section class="carry" aria-labelledby="carryH">
+    <h2 id="carryH">Your vessel</h2>
+    <p class="muted" id="carryP">Tap the water at the top of this page, and what you drop settles here.</p>
+    <a class="btn cta" href="index.html#contact">Go to the base</a>
+    <div class="floor"><div class="held" id="held" aria-hidden="true"></div><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M.8 0V30C.8 78 8 96 24 96H76C92 96 99.2 78 99.2 30V0"/></svg></div>
+  </section>
 </main>
 
 <footer>
   <div class="wrap foot">
-    <div><b style="color:var(--ink);font:500 15px var(--display)">In This Vessel</b><br>Behavioral product designer · Portfolio 2026</div>
+    <div><b style="color:var(--ink);font:500 15px var(--display)">In This Vessel</b><br>Behavioral product designer · Open to roles starting in 2026</div>
     <nav aria-label="Footer"><a href="index.html">Home</a><a href="care-gap.html">Closing the Care Gap</a><a href="remote.html">Rethink the Remote</a><a href="about.html">About</a><a href="https://www.linkedin.com/in/jennynegrete">LinkedIn</a></nav>
   </div>
 </footer>
@@ -1483,5 +1499,7 @@ if(!reduce)$$('[data-draw]').forEach(sec=>{
 });
 })();
 </script>
+<script src="vessel/visit.js"></script>
+<script src="vessel/pages.js"></script>
 </body>
 </html>

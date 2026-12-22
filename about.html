@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>About Jenny · In This Vessel</title>
 <meta name="description" content="Jenny Negrete: psychology-trained product designer in Atlanta. Background, path, credentials and what she's into right now.">
-<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&f[]=satoshi@300,400,500,700&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="site.css">
 <style>
@@ -61,22 +61,29 @@
 .cta-band .btn.primary{background:var(--bg);color:var(--ink)}
 @media (max-width:700px){.cta-band{grid-template-columns:1fr;padding:30px}}
 </style>
+<link rel="stylesheet" href="vessel/pages.css">
+<link rel="canonical" href="https://inthisvessel.com/about.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://inthisvessel.com/about.html">
+<meta property="og:title" content="About Jenny · In This Vessel">
+<meta property="og:description" content="Jenny Negrete: psychology-trained product designer in Atlanta. Background, path, credentials and what she's into right now.">
+<meta property="og:image" content="https://inthisvessel.com/vessel/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="vessel/icon.svg" type="image/svg+xml">
 </head>
 <body>
-<div class="nav">
-  <div class="wrap nav-in">
-    <a class="brand" href="index.html" aria-label="In This Vessel, home">
-      <svg class="vessel" viewBox="0 0 26 30" aria-hidden="true"><defs><clipPath id="vclip"><path d="M5 2h16v4c0 2 3 4 3 9v8a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-8c0-5 3-7 3-9z"/></clipPath></defs><g clip-path="url(#vclip)"><rect id="vfill" x="0" y="30" width="26" height="30" fill="var(--accent)" opacity=".55"/></g><path d="M5 2h16v4c0 2 3 4 3 9v8a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-8c0-5 3-7 3-9z" fill="none" stroke="var(--ink)" stroke-width="1.6"/></svg>
-      In This Vessel
-    </a>
-    <nav class="links glass" aria-label="Site"><a href="index.html#work">Work</a><a href="care-gap.html">Care Gap</a><a href="remote.html">Remote</a><a href="about.html" aria-current="page">About</a><a href="index.html#contact">Contact</a></nav>
-    <div class="status"><i class="dot"></i><span>Open to roles · Fall 2026</span></div>
-  </div>
-  <div class="readbar"></div>
-</div>
+<a class="skip" href="#read">Skip to the reading</a>
+<header class="vnav">
+  <a class="brand" href="index.html" aria-label="In This Vessel, home">
+    <svg viewBox="0 0 26 30" aria-hidden="true"><defs><clipPath id="jar"><path d="M5 2h16v4c0 2 3 4 3 9v8a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-8c0-5 3-7 3-9z"/></clipPath></defs><g clip-path="url(#jar)"><rect id="vfill" y="30" width="26" height="30" fill="#7f9fca"/></g><path d="M5 2h16v4c0 2 3 4 3 9v8a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-8c0-5 3-7 3-9z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+    <span>In This Vessel</span>
+  </a>
+  <nav aria-label="Site"><a href="index.html#work">Work</a><a class="x" href="care-gap.html">Care gap</a><a class="x" href="remote.html">Remote</a><a href="about.html" aria-current="page">About</a><a href="index.html#resume">Résumé</a><a href="index.html#contact">Contact</a></nav>
+</header>
+<div class="readbar" hidden></div>
 
 <main>
-  <section class="phero">
+  <section class="phero depth about" data-page="about">
     <div class="wrap hero-split">
       <div>
         <div class="eyebrow">About me</div>
@@ -84,12 +91,14 @@
         <p class="lede">What shapes the way I think, what I'm into right now, and the path that led me to design.</p>
       </div>
       <figure class="ripple glass" style="margin:0">
-        <div class="lab"><span class="mono">STILL WATER</span><span class="mono">tap to drop a thought</span></div>
+        <div class="lab"><span class="mono">Still water</span><span class="mono">Tap to drop a thought</span></div>
         <canvas id="rip" aria-hidden="true"></canvas>
         <div class="word" id="word">Observe</div>
       </figure>
     </div>
+    <p class="tip">Tap the water to drop a pebble. It goes with you.</p>
   </section>
+  <span id="read"></span>
 
   <section class="sec" style="padding-top:40px">
     <div class="wrap">
@@ -169,11 +178,18 @@
       </div>
     </div>
   </section>
+
+  <section class="carry" aria-labelledby="carryH">
+    <h2 id="carryH">Your vessel</h2>
+    <p class="muted" id="carryP">Tap the water at the top of this page, and what you drop settles here.</p>
+    <a class="btn cta" href="index.html#contact">Go to the base</a>
+    <div class="floor"><div class="held" id="held" aria-hidden="true"></div><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M.8 0V30C.8 78 8 96 24 96H76C92 96 99.2 78 99.2 30V0"/></svg></div>
+  </section>
 </main>
 
 <footer>
   <div class="wrap foot">
-    <div><b style="color:var(--ink);font-family:var(--display);font-weight:500">In This Vessel</b><br>Behavioral product designer · Portfolio 2026</div>
+    <div><b style="color:var(--ink);font-family:var(--display);font-weight:500">In This Vessel</b><br>Behavioral product designer · Open to roles starting in 2026</div>
     <nav aria-label="Footer"><a href="index.html">Home</a><a href="care-gap.html">Closing the Care Gap</a><a href="remote.html">Rethink the Remote</a><a href="about.html">About</a><a href="https://www.linkedin.com/in/jennynegrete">LinkedIn</a></nav>
   </div>
 </footer>
@@ -241,5 +257,7 @@ if(!reduce&&matchMedia('(hover: hover)').matches)$$('.item').forEach(el=>{
   el.addEventListener('pointerleave',()=>el.style.transform='')});
 })();
 </script>
+<script src="vessel/visit.js"></script>
+<script src="vessel/pages.js"></script>
 </body>
 </html>

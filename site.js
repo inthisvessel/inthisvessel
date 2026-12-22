@@ -38,7 +38,7 @@ $$('.decision').forEach(root=>{
   tabs.innerHTML=data.map((d,i)=>`<button type="button" role="tab" aria-selected="${i===0}" data-i="${i}">0${i+1} · ${d.short}</button>`).join('');
   function draw(){
     const d=data[cur];
-    body.innerHTML=`<div><div class="mono muted">DECISION 0${cur+1} OF 0${data.length}</div><h3 style="margin-top:10px">${d.q}</h3>
+    body.innerHTML=`<div><div class="mono muted">Decision ${cur+1} of ${data.length}</div><h3 style="margin-top:10px">${d.q}</h3>
       <div class="dec-ctrl"><button class="sbtn dark" type="button" data-a="next" ${shown>=5?'disabled':''}>Show next step →</button><button class="sbtn" type="button" data-a="all">Show all</button></div></div>
       <div class="steps">${labels.map(([k,l],i)=>`<div class="stepx${i<shown?' on':''}${k==='tradeoff'?' trade':''}"><small>${l}</small><p>${d[k]}</p></div>`).join('')}</div>`;
   }
