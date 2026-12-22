@@ -23,7 +23,7 @@ Shared files:
 
 ## Common edits
 
-- **Job status** ("Open to roles starting in 2026"): search all `.html` files for `starting in 2026`. It appears twice in `index.html` and once in each other page's footer.
+- **Job status** ("Open to roles in 2027"): search all `.html` files for `roles in 2027`. It appears twice in `index.html` and once in each other page's footer.
 - **Menu links:** the `<header class="nav">` block near the top of each of the four pages.
 - **A color:** the list at the top of `css/shared.css`.
 - **What the pebbles say:** `GIFT`, `LINGER` and `seenList` in `js/home.js`.
