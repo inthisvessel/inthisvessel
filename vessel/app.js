@@ -73,7 +73,7 @@ void main(){
       U={};for(const n of['R','L','B','T','D','C','rip','ink'])U[n]=gl.getUniformLocation(pr,n);
     }
   }
-  if(!U)hero.classList.add('plain'); /* no WebGL: the pool is drawn in CSS instead */
+  if(U)hero.classList.remove('plain'); /* no WebGL: the pool is drawn in CSS instead */
   const pack=(a,n)=>{const f=new Float32Array(n*4);a.forEach((o,i)=>{f[i*4]=o.x;f[i*4+1]=o.y;f[i*4+2]=(now-o.t)/1000;f[i*4+3]=o.s});return f};
   function paint(t){
     if(!U)return;const d=Math.min(devicePixelRatio||1,1.25)*fine,w=Math.round(W*d),h=Math.round(H*d);
@@ -199,7 +199,7 @@ void main(){
   const slides=['Good morning','Please find a seat','Let’s begin','Thank you for coming'];
   const rounds=[[['macros','“Run the walk-in macro.”'],['next','“Next slide.”']],[['messages','“Tell the stage they have five minutes.”'],['next','“Next slide.”']]];
   const ph=$('#phone'),big=$('#big'),cue=$('#cue'),go=$('#go'),note=$('#phNote'),clock=$('#clock'),rail=$('#rail');
-  rail.innerHTML=Object.keys(icon).map(k=>`<button type="button" data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon[k]}</svg><span>${name[k]}</span></button>`).join('');
+  rail.innerHTML=Object.keys(icon).map(k=>`<button type="button" data-k="${k}" aria-label="${name[k]}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon[k]}</svg><span>${name[k]}</span></button>`).join('');
   let round=0,step=0,start=0,miss=0,live=false,slide=0,timer;
   const show=()=>{$('#cur span').textContent=big.firstElementChild.textContent=slides[slide];$('#nxt span').textContent=slides[slide+1]||'End of service'};
   function begin(){
