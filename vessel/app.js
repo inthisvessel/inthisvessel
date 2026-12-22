@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2;
 /* what the visitor does, read back at the base; lives only in this page */
-const V={stir:0,drops:0,lifted:0,owner:false,t1:0,t2:0,m1:0,m2:0,toys:[],turned:0,days:0,closed:0};
+const V={petals:[],dropped:0,pace:'',lifted:0,owner:false,t1:0,t2:0,m1:0,m2:0,toys:[],turned:0,days:0,closed:0};
 
 /* run fn(dt, now) each frame while el is on screen */
 function whileSeen(el,fn){
@@ -17,62 +17,122 @@ function fit(cv,after){
   const ro=new ResizeObserver(size);ro.observe(cv);size();return s;
 }
 
-/* ---------- rim: a real water surface the headline floats on ---------- */
+/* ---------- petals: one shape per tap, grown from how the visitor was moving ---------- */
+const PACE={
+  slow:{ink:[.40,.65,.70],tip:'#e6f4f5',root:'#86b7c2',words:'You took your time, so they opened wide and pale'},
+  steady:{ink:[.55,.58,.84],tip:'#eceefd',root:'#94a4dc',words:'You moved at an even pace, so they came out rounded and violet'},
+  quick:{ink:[.82,.52,.47],tip:'#fdebe5',root:'#e2917d',words:'You moved quickly, so they came out slim and coral'}};
+/* turns: how often the hand changed direction, 0 to 1. More turns, more ruffle. */
+function growPetal(pace,turns){
+  const r=(a,b)=>a+Math.random()*(b-a),w={slow:r(40,50),steady:r(31,39),quick:r(20,27)}[pace],n=pace==='slow'?r(7,14):pace==='steady'?r(1,6):-r(4,10),k=turns*9,l=r(.86,1.1),q=r(.86,1.1),f=x=>x.toFixed(1);
+  return{pace,size:r(.85,1.12),
+    d:`M0 0C${f(-w*.7*l)} -12 ${f(-w*1.25*l-k)} -48 ${f(-w*l+k*.4)} -68C${f(-w*.95*l-k)} -86 ${f(-w*.45)} -104 0 ${f(-98+n)}C${f(w*.45)} -104 ${f(w*.95*q+k)} -86 ${f(w*q-k*.4)} -68C${f(w*1.25*q+k)} -48 ${f(w*.7*q)} -12 0 0Z`,
+    v:`M0 -6C-2 -34 1 -60 0 -82M-1 -14C${f(-w*.3)} -34 ${f(-w*.5)} -52 ${f(-w*.52)} -70M1 -14C${f(w*.3)} -34 ${f(w*.5)} -52 ${f(w*.52)} -70`};
+}
+
+/* ---------- rim: a still pool seen from just above, with ink and petals ---------- */
 {
-  const hero=$('#hero'),N=180,y=new Float32Array(N),v=new Float32Array(N);
-  let level=0,words=[],bits=[],falling=[],px=0,py=0,pt=0;
-  const S=fit($('#water'),place);
-  function place(){
-    const b=hero.getBoundingClientRect();
-    $$('h1 .w').forEach(w=>w.style.transform='');
-    words=$$('h1 .w').map(w=>{const r=w.getBoundingClientRect();return{w,x:r.left-b.left+r.width/2,r:r.width/2,bot:r.bottom-b.top,h:r.height}});
-    const low=Math.max(...words.map(o=>o.bot));level=low-words[0].h*.38;
-    words.forEach(o=>o.k=o.bot>low-8?1:.22);
+  const hero=$('#hero'),gc=$('#water'),RIP=10,INK=28;
+  let W=1,H=1,L=1,B=1,rip=[],ink=[],petals=[],pace='steady',tint=[...PACE.steady.ink],speed=.6,turns=0,dir=0,moved=0,px=0,py=0,pt=0,ex=0,ey=0,lastTap=0,now=0,fine=1,slow=0,prev=0;
+  const S=fit($('#petals'),s=>{const ow=W;W=s.w;H=s.h;L=H*.605;B=H*.062;petals.forEach(p=>p.x*=W/ow)});
+  const FS=`precision highp float;uniform vec2 R;uniform float L,B,T,D;uniform vec4 rip[${RIP}],ink[${INK}];uniform vec3 C;
+float hs(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.35);return fract(p.x*p.y);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){return ns(p)*.55+ns(p*2.03+7.1)*.29+ns(p*4.1+3.7)*.16;}
+void main(){
+ vec2 p=vec2(gl_FragCoord.x/D,R.y-gl_FragCoord.y/D);float nx=(p.x/R.x-.5)*2.03,e=sqrt(max(0.,1.-nx*nx));
+ float sw=sin(p.x*.0042+T*.45)*3.5+sin(p.x*.0091-T*.31)*2.;
+ float front=L+B*e+sw,back=L-B*e+sw*.4;
+ if(p.y<back-1.){gl_FragColor=vec4(0);return;}
+ vec2 q=vec2(p.x,(p.y-L)*4.5),g=vec2(0);
+ for(int i=0;i<${RIP};i++){if(rip[i].w<=0.)continue;vec2 d=q-vec2(rip[i].x,rip[i].y*4.5);float r=length(d)+.01,r0=rip[i].z*135.,k=(r-r0)/(38.+rip[i].z*26.);g+=d/r*cos((r-r0)*.075)*rip[i].w*exp(-rip[i].z*.75)*exp(-k*k);}
+ vec2 u=q*vec2(.0052,.0052)+vec2(T*.05,-T*.03);vec2 m=vec2(fb(u),fb(u+19.));float am=ns(u*1.1+m*1.5)*.7+ns(u*2.3+m*2.)*.3;
+ float lit=dot(g,vec2(.35,-.94));
+ vec3 top=mix(vec3(.90,.935,.975),vec3(.60,.71,.86),smoothstep(-1.1,1.05,(p.y-L)/B));
+ top+=(am-.5)*.13+lit*.17;
+ float dp=p.y-front,h=R.y;
+ vec3 body=mix(vec3(.52,.645,.81),vec3(.325,.455,.625),smoothstep(0.,h*.13,dp));body=mix(body,vec3(.239,.353,.502),smoothstep(h*.08,h*.3,dp));
+ vec2 bw=p*vec2(.0030,.0021)+vec2(T*.02,-T*.045);float c1=fb(bw+vec2(fb(bw*1.7+T*.03),fb(bw*1.7+9.))*1.5);
+ body+=vec3(.8,.9,1.)*(c1-.45)*.22*exp(-max(dp,0.)/(h*.17));
+ body+=vec3(.95,.97,1.)*.09*exp(-max(dp,0.)/16.);
+ vec2 wp=vec2(fb(p*.0065+vec2(0.,T*.10)),fb(p*.0065+vec2(31.,T*.08)))-.5;float s=0.;
+ for(int i=0;i<${INK};i++){if(ink[i].w<=0.)continue;float a=ink[i].z,rr=(20.+a*30.)*clamp(R.x/1100.,.5,1.);vec2 d=(p+wp*(30.+a*95.)-ink[i].xy-vec2(0.,a*13.))/rr;s+=ink[i].w*exp(-dot(d,d))*smoothstep(7.,2.,a)*smoothstep(0.,.25,a);}
+ s=1.-exp(-s*1.1);
+ vec3 col=mix(top,body,smoothstep(-3.,4.,dp));
+ col=mix(col,mix(C,col,.15),s*.46*smoothstep(-B*1.2,B*.4,dp));
+ col=mix(col,vec3(.239,.353,.502),smoothstep(h*.86,h*.995,p.y));
+ float wall=max(1.-smoothstep(.997,1.003,abs(nx)),smoothstep(h*.80,h*.99,p.y));
+ gl_FragColor=vec4(col,1.)*smoothstep(back-1.,back+9.,p.y)*wall;
+}`;
+  const gl=gc.getContext('webgl',{premultipliedAlpha:true,antialias:false});let U=null;
+  if(gl){
+    const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},pr=gl.createProgram();
+    gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
+    if(gl.getProgramParameter(pr,gl.LINK_STATUS)){
+      gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+      const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+      U={};for(const n of['R','L','B','T','D','C','rip','ink'])U[n]=gl.getUniformLocation(pr,n);
+    }
   }
-  document.fonts&&document.fonts.ready.then(place);
-  const ix=x=>clamp(Math.round(x/S.w*(N-1)),1,N-2);
-  const push=(x,f,r=5)=>{const c=ix(x);for(let i=-r;i<=r;i++){const j=c+i;if(j>0&&j<N-1)v[j]+=f*Math.cos(i/r*Math.PI/2)}};
+  if(!U)hero.classList.add('plain'); /* no WebGL: the pool is drawn in CSS instead */
+  const pack=(a,n)=>{const f=new Float32Array(n*4);a.forEach((o,i)=>{f[i*4]=o.x;f[i*4+1]=o.y;f[i*4+2]=(now-o.t)/1000;f[i*4+3]=o.s});return f};
+  function paint(t){
+    if(!U)return;const d=Math.min(devicePixelRatio||1,1.25)*fine,w=Math.round(W*d),h=Math.round(H*d);
+    if(gc.width!==w||gc.height!==h){gc.width=w;gc.height=h;gl.viewport(0,0,w,h)}
+    gl.uniform2f(U.R,W,H);gl.uniform1f(U.L,L);gl.uniform1f(U.B,B);gl.uniform1f(U.T,calm?4:t/1000%4000);gl.uniform1f(U.D,d);gl.uniform3fv(U.C,tint);
+    gl.uniform4fv(U.rip,pack(rip,RIP));gl.uniform4fv(U.ink,pack(ink,INK));gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  const ripple=(x,y,s)=>{if(calm)return;rip.push({x,y,s,t:now});if(rip.length>RIP)rip.shift()};
+  const judge=()=>{pace=speed>1.15?'quick':speed<.42?'slow':'steady'};
   hero.addEventListener('pointermove',e=>{
-    const b=hero.getBoundingClientRect(),x=e.clientX-b.left,yy=e.clientY-b.top,dt=e.timeStamp-pt;
-    if(dt<120){
-      const d=Math.hypot(x-px,yy-py),near=1-Math.abs(yy-level)/170;
-      if(near>0){V.stir+=d;push(x,clamp((yy-py)*.07+Math.sign(yy-level||1)*d*.022,-2.4,2.4)*near)}
-      else if(yy>level&&d>6&&bits.length<90)bits.push({x,y:yy,vx:0,vy:-.6-Math.random(),r:1.5+Math.random()*4,up:1});
+    const b=hero.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,dt=e.timeStamp-pt;
+    if(dt>0&&dt<140){
+      const dx=x-px,dy=y-py,d=Math.hypot(dx,dy);
+      if(d>1.5){
+        speed+=(d/dt-speed)*.045;moved+=d;const a=Math.atan2(dy,dx);let k=Math.abs(a-dir);if(k>Math.PI)k=TAU-k;turns+=((k>.7?1:0)-turns)*.05;dir=a;judge();
+        if(!calm&&y>L-B&&Math.hypot(x-ex,y-ey)>24){ink.push({x,y,s:clamp(.35+d/60,.35,.9),t:now});if(ink.length>INK)ink.shift();if(Math.abs(y-L)<B*1.3)ripple(x,y-L,.35);ex=x;ey=y}
+        for(const p of petals)if(p.on){const q=Math.hypot(p.x-x,(p.y-y)*3);if(q<120){p.vx+=clamp(dx,-20,20)*.02*(1-q/120);p.vr+=dx*.0006}}
+      }
     }
-    px=x;py=yy;pt=e.timeStamp;
+    px=x;py=y;pt=e.timeStamp;
   });
-  hero.addEventListener('click',e=>{if(e.target.closest('a'))return;const b=hero.getBoundingClientRect();V.drops++;falling.push({x:e.clientX-b.left,y:Math.min(e.clientY-b.top,level-30),vy:0})});
-  let sy=scrollY;addEventListener('scroll',()=>{const d=clamp(scrollY-sy,-40,40);sy=scrollY;if(scrollY<innerHeight)push(S.w*(.2+Math.random()*.6),d*.03,14)},{passive:true});
+  function drop(x,y,mine){
+    const g=growPetal(pace,turns),lie=L+(Math.random()-.5)*B*1.1,p={...g,mine,path:new Path2D(g.d),vein:new Path2D(g.v),x,y:Math.min(y,lie-70),lie,vx:0,vy:0,a:Math.random()*TAU,vr:(Math.random()-.5)*.03,f:Math.random()*TAU,on:false,t:now};
+    if(calm){p.y=lie;p.on=true}
+    petals.push(p);if(petals.length>16)petals.shift();if(mine){V.petals.push(g);if(V.petals.length>24)V.petals.shift();V.pace=pace;V.dropped++}
+  }
+  hero.addEventListener('click',e=>{
+    if(e.target.closest('a'))return;const b=hero.getBoundingClientRect(),gap=e.timeStamp-lastTap;
+    if(moved<30){speed=gap<700?1.4:gap<2600?.7:.3;judge()} /* touch: judge by rhythm instead of movement */
+    lastTap=e.timeStamp;moved=0;const y=e.clientY-b.top;drop(e.clientX-b.left,y>L-90?H*.17:y,true);
+  });
   whileSeen(hero,(dt,t)=>{
-    const {c,w,h}=S;
-    for(let k=0;k<2;k++){
-      for(let i=1;i<N-1;i++)v[i]=(v[i]+(y[i-1]+y[i+1]-2*y[i])*.2-y[i]*.0035)*.988;
-      for(let i=1;i<N-1;i++)y[i]=clamp(y[i]+v[i],-70,70);
-      y[0]=y[1];y[N-1]=y[N-2];
+    const gap=t-prev;prev=t;now=t;const k=clamp(gap/16.7,.3,6);
+    if(gap<400){slow+=((gap>28?1:0)-slow)*.08;if(slow>.7&&fine>.35){fine*=.7;slow=0}}
+    const {c,w,h}=S,dive=clamp(scrollY/(h*.75),0,1);
+    PACE[pace].ink.forEach((v,i)=>tint[i]+=(v-tint[i])*.03*k);
+    rip=rip.filter(r=>t-r.t<5000);ink=ink.filter(i=>t-i.t<7000);paint(t);
+    c.clearRect(0,0,w,h);const unit=clamp(w/1440,.5,1)*.92;
+    for(const p of petals){
+      let sx=1,sy=1,y=p.y,al=1;
+      if(!p.on){
+        p.vy=Math.min(p.vy+.06*k,3);p.f+=.045*k;p.x+=Math.sin(p.f)*1.5*k;p.y+=p.vy*(.75+.25*Math.cos(p.f*2))*k;p.a+=(p.vr+Math.cos(p.f)*.012)*k;sx=.45+.55*Math.abs(Math.cos(p.f*.7));y=p.y;
+        const n=clamp((p.y-(p.lie-70))/70,0,1);sy=1-.66*n;sx+=(1-sx)*n;
+        if(p.y>=p.lie){p.y=p.lie;p.on=true;p.vx=Math.sin(p.f)*.5;ripple(p.x,p.lie-L,1.1);y=p.y}
+      }else{
+        for(const r of rip){const d=p.x-r.x,l=Math.abs(d)+1,a=(t-r.t)/1000;if(a<2&&Math.abs(l-a*135)<40)p.vx+=d/l*.012*r.s}
+        p.vx*=.985**k;p.vr*=.985**k;const lim=w/2*.86;p.x+=p.vx*k+(calm?0:Math.sin(t/4200+p.f)*.09);if(Math.abs(p.x-w/2)>lim)p.vx-=Math.sign(p.x-w/2)*.02;
+        p.a+=p.vr+(calm?0:Math.sin(t/3100+p.f)*.0008);y=p.y+(calm?0:Math.sin(t/1100+p.f)*1.6);sy=.34;
+        if(dive){y+=dive*dive*h*.42;sy=.34+dive*.5;al=1-clamp((dive-.55)/.45,0,1)}
+      }
+      const z=p.size*unit*(p.on?.78+.3*(p.lie-L+B)/(2*B):1),A=PACE[p.pace];
+      if(p.on&&!dive){c.save();c.translate(p.x+3,y+7);c.scale(z,z*sy);c.rotate(p.a);c.translate(0,50);c.fillStyle='rgba(45,72,110,.2)';c.fill(p.path);c.restore()}
+      c.save();c.globalAlpha=al;c.translate(p.x,y);c.scale(z*sx,z*sy);c.rotate(p.a);c.translate(0,50);
+      const g=c.createLinearGradient(0,0,0,-100);g.addColorStop(0,A.root);g.addColorStop(.75,A.tip);c.fillStyle=g;c.fill(p.path);c.strokeStyle=A.root;c.globalAlpha=al*.55;c.lineWidth=1.1;c.stroke(p.vein);c.restore();
     }
-    const swell=calm?()=>0:x=>Math.sin(x/170+t/1300)*4+Math.sin(x/71-t/900)*2;
-    const at=x=>{const f=clamp(x/w,0,1)*(N-1),i=Math.min(N-2,f|0);return y[i]+(y[i+1]-y[i])*(f-i)+swell(x)};
-    c.clearRect(0,0,w,h);
-    const poly=(lift,amp,off)=>{c.beginPath();c.moveTo(0,h);for(let x=0;x<=w+8;x+=8)c.lineTo(x,level-lift+at(x+off)*amp);c.lineTo(w,h);c.closePath()};
-    poly(13,.55,90);c.fillStyle='#b4c7e4';c.fill();
-    const g=c.createLinearGradient(0,level,0,h);g.addColorStop(0,'#8ba9d0');g.addColorStop(.28,'#53749f');g.addColorStop(.6,'#3d5a80');g.addColorStop(1,'#3d5a80');
-    poly(0,1,0);c.fillStyle=g;c.fill();
-    c.save();c.clip();
-    for(let i=0;i<6;i++){const x=w*(i+.3)/6+(calm?0:Math.sin(t/2600+i*2)*50),s=40+i%3*34;
-      const l=c.createLinearGradient(0,level,0,level+(h-level)*.95);l.addColorStop(0,'rgba(225,237,255,.24)');l.addColorStop(1,'rgba(225,237,255,0)');
-      c.fillStyle=l;c.beginPath();c.moveTo(x,level-60);c.lineTo(x+s,level-60);c.lineTo(x+s*2.4-140,h);c.lineTo(x-180,h);c.fill()}
-    c.restore();
-    c.beginPath();for(let x=0;x<=w+8;x+=8)c.lineTo(x,level+at(x));c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=2.5;c.stroke();
-    falling=falling.filter(d=>{
-      d.vy+=.5;d.y+=d.vy;c.fillStyle='#3d5a80';c.beginPath();c.arc(d.x,d.y,8,0,TAU);c.moveTo(d.x-7,d.y-4);c.lineTo(d.x,d.y-21);c.lineTo(d.x+7,d.y-4);c.fill();
-      if(d.y<level+at(d.x))return true;
-      push(d.x,3+d.vy*.12,13);for(let i=0;i<16;i++)bits.push({x:d.x,y:level-6,vx:(Math.random()-.5)*6,vy:-3-Math.random()*6,r:1.5+Math.random()*3});return false});
-    bits=bits.filter(b=>{b.x+=b.vx;b.y+=b.vy;if(!b.up)b.vy+=.32;c.beginPath();c.arc(b.x,b.y,b.r,0,TAU);
-      if(b.up){c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=1.2;c.stroke();return b.y>level+at(b.x)}
-      c.fillStyle='#6f8fbb';c.fill();return b.y<level+at(b.x)+6});
-    if(!calm)for(const o of words){const a=at(o.x-o.r*.6),b=at(o.x+o.r*.6);o.w.style.transform=`translateY(${((a+b)/2*o.k).toFixed(2)}px) rotate(${(Math.atan2(b-a,o.r*1.2)*o.k*.7).toFixed(4)}rad)`}
   });
-  if(!calm)setTimeout(()=>falling.push({x:S.w*.5,y:S.h*.14,vy:0}),700);
+  /* one petal falls on arrival, to show what the water does */
+  setTimeout(()=>drop(W*.7,H*.15,false),calm?0:900);
 }
 
 /* ---------- drawer: 214 slips that only move while someone holds them ---------- */
@@ -316,7 +376,7 @@ const tint=['#8ba9d0','#c89f94','#6e9ba6','#3d5a80','#d3b5ac'];
 const stone=i=>`<svg viewBox="0 0 100 62"><path d="${['M6 40C4 18 28 4 54 5s42 18 40 36-24 18-48 18S8 58 6 40z','M5 36C8 12 34 6 58 8s38 14 36 32-20 18-46 18S2 56 5 36z','M8 44C2 22 24 8 46 5s46 10 48 32-22 22-44 22S12 60 8 44z'][i%3]}" fill="${tint[i%5]}"/><path d="M24 24c10-9 26-11 40-9" stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
 function seenList(){
   const o=[],s=n=>n===1?'':'s';
-  if(V.stir>400||V.drops)o.push(V.drops?`You let ${V.drops} drop${s(V.drops)} fall into the water before reading on.`:'You stirred the water before reading on.');
+  if(V.dropped)o.push(`You dropped ${V.dropped===1?'a petal':V.dropped+' petals'}. ${new Set(V.petals.map(p=>p.pace)).size>1?'Your pace changed as you went, so they grew in different shapes and colors':V.dropped===1?PACE[V.pace].words.replace('they','it'):PACE[V.pace].words}.`);
   if(V.turned>1)o.push('You carried the float around the framework yourself.');
   if(V.lifted)o.push(`You lifted ${V.lifted} referral${s(V.lifted)} by hand${V.owner?', then gave them all an owner.':' and didn’t hand them over.'}`);
   else if(V.owner)o.push('You went straight to giving every referral an owner.');
@@ -330,6 +390,10 @@ function report(){
   $('#lead').textContent=!o.length?'You came straight down without touching much. That’s behavior too: you probably know what you’re looking for.':V.lifted&&V.owner?'You tried it by hand before you changed the system. That’s how I work as well.':V.t1?'You’ll run something to understand it. We’d get along.':'You poke at things to see how they work. We’d get along.';
   $('#obs').innerHTML=o.map((x,i)=>`<li>${stone(i)}<span>${x}</span></li>`).join('');
   $('#stones').innerHTML=(o.length?o:[0]).map((_,i)=>stone(i)).join('').replace(/<svg/g,()=>`<svg style="animation-delay:${(Math.random()*.5).toFixed(2)}s"`);
+  /* the visitor's own petals, exactly as they grew at the rim, settled around the stones */
+  const n=V.petals.length;$('#bed').innerHTML=V.petals.map((p,i)=>{
+    const h=(i*.618+.13)%1,x=50+(h-.5)*Math.min(66,22+n*6),A=PACE[p.pace],z=clamp(innerWidth/12,50,104)*p.size;
+    return `<svg viewBox="-60 -110 120 120" style="width:${z}px;left:calc(${x.toFixed(1)}% - ${z/2}px);bottom:${8+(i*7)%16}px;rotate:${((i*47)%130-65)+(i%2?90:-90)*.45}deg;animation-delay:${(.3+i*.12).toFixed(2)}s"><defs><linearGradient id="pg${i}" x1="0" y1="1" x2="0" y2="0"><stop stop-color="${A.root}"/><stop offset=".75" stop-color="${A.tip}"/></linearGradient></defs><path d="${p.d}" fill="url(#pg${i})" stroke="${A.root}" stroke-opacity=".5"/><path d="${p.v}" fill="none" stroke="${A.root}" stroke-opacity=".6" stroke-width="1.2"/></svg>`}).join('');
 }
 new IntersectionObserver(([e])=>{if(e.isIntersecting)report()},{threshold:.05}).observe($('#base'));
 new IntersectionObserver(([e])=>$('#stones').classList.toggle('in',e.isIntersecting),{threshold:.3}).observe($('.floor'));
