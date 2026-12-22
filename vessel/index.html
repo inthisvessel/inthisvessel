@@ -17,7 +17,7 @@
     <svg viewBox="0 0 26 30" aria-hidden="true"><defs><clipPath id="jar"><path d="M5 2h16v4c0 2 3 4 3 9v8a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-8c0-5 3-7 3-9z"/></clipPath></defs><g clip-path="url(#jar)"><rect id="fill" y="30" width="26" height="30" fill="#7f9fca"/></g><path d="M5 2h16v4c0 2 3 4 3 9v8a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-8c0-5 3-7 3-9z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
     <span>In This Vessel</span>
   </a>
-  <nav aria-label="Sections"><a href="#care">Care gap</a><a href="#booth">Remote</a><a href="#about">About</a><a href="#base">Contact</a></nav>
+  <nav aria-label="Sections"><a class="x" href="#how">Framework</a><a href="#care">Care gap</a><a class="x" href="#try">Tracker</a><a class="x" href="#booth">Remote</a><a class="x" href="#principles">Principles</a><a href="#about">About</a><a href="#resume">Résumé</a><a href="#base">Contact</a></nav>
 </header>
 
 <main id="top">
@@ -35,7 +35,18 @@
     <h1><span class="l1"><span class="w">Understanding</span> <span class="w">behavior.</span></span> <span class="l2"><span class="w">Designing</span> <span class="w">better</span> <span class="w">outcomes.</span></span></h1>
     <div class="under">
       <p>Psychology taught me to read behavior. Product design lets me build for it.</p>
-      <div class="row"><a class="btn light" href="#care">Go under</a><span class="hint">Stir the surface, or tap to let something drop in.</span></div>
+      <div class="row"><a class="btn light" href="#how">Go under</a><span class="hint">Stir the surface, or tap to let something drop in.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="intro"><h2>A behavioral design framework, tested in a real clinic.</h2>
+    <p>Four stages that loop: what I measure becomes the next thing I observe. Drag the float around the current to see each stage from the referral project at Mercy Health Center.</p></div>
+    <div class="how-grid">
+      <div class="ring" id="ring"><canvas aria-hidden="true"></canvas><p aria-hidden="true">Measure feeds the next round</p><div class="buoy" id="buoy" aria-hidden="true"></div><div role="tablist" aria-label="Framework stages" id="tabs"></div></div>
+      <div role="tabpanel" id="stagePanel" tabindex="0"></div>
     </div>
   </div>
 </section>
@@ -51,6 +62,27 @@
       <p class="fine">Illustrative data. One slip for each referral in the audit.</p>
     </div>
     <div class="field" id="field"><span id="lineL">Lift them past here</span></div>
+  </div>
+</section>
+
+<section class="try" id="try">
+  <div class="wrap">
+    <div class="intro"><h2>Run the morning triage yourself.</h2>
+    <p>A playable version of the tracker I built. Every day a referral goes without movement, the water rises over it. After three days it’s under. Move referrals forward, let a day pass, then triage.</p></div>
+    <div class="try-grid">
+      <ul class="why" id="why">
+        <li data-d="row"><b>One row, one referral.</b> Every active referral is visible in one place, so nothing lives only in someone’s memory.</li>
+        <li data-d="next"><b>Every row has a next action.</b> A status alone doesn’t move anything. A named next step does.</li>
+        <li data-d="quiet"><b>Quiet rows surface first.</b> Triage sorts by days without movement, so stalled referrals can’t hide.</li>
+        <li data-d="close"><b>“Patient seen” is the finish line.</b> The old process had no closure point. Now a referral is done only when care happens.</li>
+      </ul>
+      <div class="desk">
+        <div class="desk-top"><b id="day">Day 1</b><div class="row"><button class="btn line" id="pass" type="button">Let a day pass</button><button class="btn light" id="triage" type="button">Run triage</button><button class="btn line" id="reset" type="button">Reset</button></div></div>
+        <ul id="rows"></ul>
+        <p id="deskMsg" aria-live="polite">Let a few days pass, then run triage.</p>
+        <p class="fine">Patients are fictional.</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -76,6 +108,13 @@
   <svg class="crowd" id="crowd" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
 </section>
 
+<section class="rules" id="principles">
+  <div class="wrap">
+    <div class="intro"><h2>What the work keeps teaching me.</h2><p>Each one came from a real project, not a poster.</p></div>
+    <div id="rules"></div>
+  </div>
+</section>
+
 <section class="about" id="about">
   <div class="wrap about-top">
     <h2>The mind behind the vessel</h2>
@@ -87,6 +126,19 @@
       <div class="disc"></div>
       <div class="clip"><img class="think" src="../images/headshot-think.webp" width="900" height="900" alt="Jenny Negrete in clear-framed glasses, hand on her cheek, glancing up in thought."><img class="smile" src="../images/headshot-smile.webp" width="900" height="900" alt=""></div>
     </div>
+  </div>
+</section>
+
+<section class="resume" id="resume">
+  <div class="wrap intro"><h2>Where I learned to read systems.</h2><p>Four years across healthcare, banking and operations, then into design. It settled in layers, with the newest on top.</p></div>
+  <div id="strata">
+    <div class="layer" style="--c:#eadfdd"><div class="wrap"><p>2026</p><div><h3>WIT Campus Mentee</h3><p>Women in Technology campus mentee program, Kennesaw State University.</p></div>
+      <div><h4>Certificates</h4><ul><li>Google UX Foundations, 2026</li><li>Agile Project Management, Google, 2026</li><li>IBM Business Analyst, 2026</li><li>Vibe Coding + Prompt Engineering, Kennesaw State, 2025</li></ul></div></div></div>
+    <div class="layer" style="--c:#c7d3ec"><div class="wrap"><p>2024 to now</p><div><h3>B.S. Psychology, Data Science minor</h3><p>Kennesaw State University, senior.</p></div>
+      <div><h4>What I bring</h4><p>Behavioral research, journey mapping, systems thinking, data analytics, service design, WCAG 2.2, product thinking.</p></div></div></div>
+    <div class="layer" style="--c:#a9c6ce"><div class="wrap"><p>2024 to 2025</p><div><h3>Patient Representative &amp; Referral Specialist</h3><p>Mercy Health Center. Built the referral workflow that took processing time from 12+ months to 2 weeks.</p></div><div><a class="btn edge" href="../care-gap.html">Read the case study</a></div></div></div>
+    <div class="layer" style="--c:#d9c2b9"><div class="wrap"><p>Before that</p><div><h3>Fraud lines at a bank</h3><p>Working the fraud lines, another place where systems meet real people.</p></div><div></div></div></div>
+    <div class="layer end" style="--c:var(--mist)"></div>
   </div>
 </section>
 

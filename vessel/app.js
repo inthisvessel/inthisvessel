@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2;
 /* what the visitor does, read back at the base; lives only in this page */
-const V={stir:0,drops:0,lifted:0,owner:false,t1:0,t2:0,m1:0,m2:0,toys:[]};
+const V={stir:0,drops:0,lifted:0,owner:false,t1:0,t2:0,m1:0,m2:0,toys:[],turned:0,days:0,closed:0};
 
 /* run fn(dt, now) each frame while el is on screen */
 function whileSeen(el,fn){
@@ -217,14 +217,110 @@ function fit(cv,after){
   });
 }
 
+/* ---------- framework: carry the float around the current ---------- */
+{
+  const data=[
+    ['Observe','Identify the friction','Go where the system meets real people.','There was no documented workflow to study, so I followed referrals end to end and called every specialist office we referred to, asking each the same four questions.','Contextual inquiry, process tracing, stakeholder calls'],
+    ['Understand','Name the real problem','The cause, not the symptom.','Patients weren’t the problem. Five failures were: no shared mental model, one-size-fits-all packets, no tracking layer, unsupported patient effort, and no closure point.','Affinity mapping, journey mapping, root cause'],
+    ['Design','Build with behavior','Fit how people actually think and act.','An SOP with a single accountable owner, a master tracker where every row carries a next action, tailored packets per specialist, and in-person help with applications.','Service design, SOPs, forcing functions'],
+    ['Measure','Evaluate and refine','Make it survive without you.','Referral time fell from 12+ months to about 2 weeks. Daily triage and standing partner meetings kept the loop closing after the first push.','Outcome tracking, iteration, handoff']];
+  const ring=$('#ring'),buoy=$('#buoy'),panel=$('#stagePanel'),spot=i=>-Math.PI*.75+i*Math.PI/2;
+  $('#tabs').innerHTML=data.map((d,i)=>`<button type="button" role="tab" id="st${i}" aria-controls="stagePanel">${d[0]}</button>`).join('');
+  const tabs=$$('#tabs button');let stage=-1,A=spot(0),goal=A,flow=0,drag=false;
+  function show(i){
+    if(i===stage)return;stage=i;const d=data[i];
+    tabs.forEach((t,j)=>{t.setAttribute('aria-selected',j===i);t.tabIndex=j===i?0:-1});panel.setAttribute('aria-labelledby','st'+i);
+    panel.innerHTML=`<h3>${d[1]}</h3><p class="q">${d[2]}</p><p>${d[3]}</p><p class="m">${d[4]}</p>`;
+  }
+  /* always travel with the current, so Measure flows on into Observe */
+  const sail=i=>{let d=(spot(i)-A)%TAU;if(d<-.01)d+=TAU;goal=A+d;show(i)};
+  const turn=(from,to)=>{let d=(to-from)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
+  const near=()=>((Math.round((A-spot(0))/(Math.PI/2))%4)+4)%4;
+  $('#tabs').addEventListener('click',e=>{const i=tabs.indexOf(e.target);if(i>=0)sail(i)});
+  $('#tabs').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:3,ArrowUp:3}[e.key];if(d){e.preventDefault();const i=(stage+d)%4;sail(i);tabs[i].focus()}});
+  const ang=e=>{const b=ring.getBoundingClientRect();return Math.atan2(e.clientY-b.top-b.height/2,e.clientX-b.left-b.width/2)};
+  buoy.addEventListener('pointerdown',e=>{drag=true;buoy.setPointerCapture(e.pointerId);e.preventDefault()});
+  buoy.addEventListener('pointermove',e=>{if(!drag)return;const d=turn(A,ang(e));A+=d;flow=clamp(flow+d*.5,-2.5,2.5);V.turned+=Math.abs(d);show(near())});
+  const drop=()=>{if(!drag)return;drag=false;goal=A+turn(A,spot(near()))};
+  buoy.addEventListener('pointerup',drop);buoy.addEventListener('pointercancel',drop);
+  const S=fit(ring.querySelector('canvas'));
+  const drift=Array.from({length:170},()=>({a:Math.random()*TAU,r:(Math.random()+Math.random()-1)*.055,l:.05+Math.random()*.16,s:.7+Math.random()*.6,o:.2+Math.random()*.55}));
+  whileSeen(ring,(dt,t)=>{
+    const {c,w,h}=S,R=w*.335,k=dt/1000;
+    if(!drag)A=calm?goal:A+(goal-A)*(1-Math.exp(-k*5));
+    flow*=.985;c.clearRect(0,0,w,h);c.lineCap='round';
+    c.strokeStyle='rgba(139,169,208,.28)';c.lineWidth=w*.13;c.beginPath();c.arc(w/2,h/2,R,0,TAU);c.stroke();
+    for(const p of drift){if(!calm)p.a+=(.22+flow)*p.s*k;c.strokeStyle=`rgba(230,240,255,${p.o})`;c.lineWidth=1.6;c.beginPath();c.arc(w/2,h/2,R+p.r*w,p.a,p.a+p.l*(1+Math.abs(flow)));c.stroke()}
+    const bob=calm?0:Math.sin(t/700)*3;buoy.style.transform=`translate(${w/2+Math.cos(A)*(R+bob)}px,${h/2+Math.sin(A)*(R+bob)}px)`;
+  });
+  show(0);
+}
+
+/* ---------- tracker: the live site's rules, with quiet days drawn as rising water ---------- */
+{
+  const FLOW=['Open','Awaiting docs','Sent','Scheduled','Closed'];
+  const NEXT=['Schedule in-office aid session','Walk patient through documents','Follow up with specialist office','Reminder call before appointment','Patient seen'];
+  const seed=()=>[['A. Martinez','Cardiology',3,1],['T. Brown','GI and hepatology',4,0],['D. Williams','Orthopedics',1,2],['R. Thompson','Optometry',2,1],['M. Davis','Dermatology',0,0],['J. Wilson','Neurology',3,0],['L. Garcia','Mental health',4,0]].map((r,id)=>({id,name:r[0],spec:r[1],st:r[2],q:r[3]}));
+  const box=$('#rows'),msg=$('#deskMsg');let rows=seed(),day=1;const el={};
+  rows.forEach(r=>{const li=document.createElement('li');li.innerHTML='<div><b></b><small></small></div><div class="na"></div><div class="stt"><span></span><br> <small class="d"></small></div><div class="act"></div>';el[r.id]=li});
+  function draw(){
+    const was={};rows.forEach(r=>was[r.id]=el[r.id].isConnected?el[r.id].offsetTop:null);
+    for(const r of rows){
+      const li=el[r.id],done=r.st===4,under=!done&&r.q>=3;li.className=done?'done':under?'sunk':'';li.style.setProperty('--q',done?0:Math.min(r.q,3.12));
+      li.querySelector('b').textContent=r.name;li.querySelector('small').textContent=r.spec;li.querySelector('.na').textContent=NEXT[r.st];li.querySelector('.stt span').textContent=FLOW[r.st];
+      li.querySelector('.d').textContent=done?'':!r.q?'Moved today':`Quiet ${r.q} day${r.q>1?'s':''}`;
+      const act=li.querySelector('.act');
+      if(done)act.innerHTML='<div class="fin">Done</div>';
+      else if(!act.querySelector('button'))act.innerHTML=`<button type="button" style="width:100%" data-id="${r.id}" aria-label="Move ${r.name} forward">Move forward</button>`;
+      box.children[rows.indexOf(r)]!==li&&box.insertBefore(li,box.children[rows.indexOf(r)]||null);
+    }
+    if(!calm)rows.forEach(r=>{const d=was[r.id]===null?0:was[r.id]-el[r.id].offsetTop;if(d)el[r.id].animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:550,easing:'cubic-bezier(.3,.8,.3,1)'})});
+    $('#day').textContent=`Day ${day}, ${rows.filter(r=>r.st===4).length} of 7 closed`;
+  }
+  const lit=d=>$$('#why li').forEach(x=>x.classList.toggle('lit',x.dataset.d===d));
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=rows.find(r=>r.id==b.dataset.id);r.st++;r.q=0;
+    if(r.st===4)V.closed++;msg.textContent=r.st===4?`${r.name} was seen. That referral is closed.`:`${r.name} is ${FLOW[r.st].toLowerCase()}. Next action: ${NEXT[r.st].toLowerCase()}.`;lit(r.st===4?'close':'next');draw();
+    if(r.st===4)($('#rows button')||$('#reset')).focus({preventScroll:true})});
+  $('#pass').addEventListener('click',()=>{day++;V.days++;rows.forEach(r=>{if(r.st<4)r.q+=1+r.name.length%2});const open=rows.filter(r=>r.st<4).length,s=rows.filter(r=>r.st<4&&r.q>=3).length;
+    msg.textContent=!open?'Every referral is closed. Nothing left to go quiet.':s?`${s} referral${s>1?'s are':' is'} under after three or more quiet days. Run triage.`:'A day passed. The water rose on every open row.';lit('row');draw()});
+  $('#triage').addEventListener('click',()=>{rows.sort((a,b)=>(a.st===4)-(b.st===4)||b.q-a.q);msg.textContent='Sorted by days without movement. Start at the top.';lit('quiet');draw()});
+  $('#reset').addEventListener('click',()=>{rows=seed();day=1;msg.textContent='Let a few days pass, then run triage.';lit('');draw()});
+  draw();
+}
+
+/* ---------- principles ---------- */
+{
+  const P=[
+    ['Find the cause, not the symptom.','“Patients don’t follow through” was the symptom. “No one owns the referral” was the cause. Design for the second one.','#care','See it in Closing the Care Gap'],
+    ['Carry the load people can’t.','Asking patients to gather documents alone assumed effort they couldn’t spare. So I sat with them and filled out applications in person.','#care','See it in Closing the Care Gap'],
+    ['Keep the brand. Remove the barrier.','Accessibility work doesn’t mean erasing identity. The remote kept its orange; only the contrast changed.','#booth','See it in Rethink the Remote'],
+    ['Design it to outlast you.','A fix that depends on one person isn’t a system. SOPs, a tracker and partner relationships kept referrals closing.','#how','See it in the framework']];
+  const box=$('#rules');
+  box.innerHTML=P.map((p,i)=>`<div class="rule"><h3><button type="button" aria-expanded="${!i}" aria-controls="ru${i}">${p[0]}<i aria-hidden="true"></i></button></h3><div class="more${i?'':' open'}" id="ru${i}"><div><p>${p[1]}</p><a href="${p[2]}">${p[3]}</a></div></div></div>`).join('');
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',on);$('#'+b.getAttribute('aria-controls')).classList.toggle('open',on)});
+  $('#principles').addEventListener('pointermove',e=>{const s=e.currentTarget,b=s.getBoundingClientRect();s.style.setProperty('--mx',e.clientX-b.left+'px');s.style.setProperty('--my',e.clientY-b.top+'px')});
+}
+
+/* ---------- resume: sediment that shifts under the pointer ---------- */
+{
+  const box=$('#strata'),L=$$('.layer').map((el,i)=>{el.insertAdjacentHTML('afterbegin','<svg preserveAspectRatio="none" aria-hidden="true"><path/></svg>');return{el,p:el.querySelector('path'),i,b:0,x:.5,to:0}});let W=0;
+  const line=o=>{let d='M0 57';for(let x=0;x<=W+12;x+=12)d+=`L${x} ${(30+Math.sin(x/190+o.i*2.1)*11+Math.sin(x/83+o.i)*4-o.b*22*Math.exp(-(((x-o.x)/130)**2))).toFixed(1)}`;o.p.setAttribute('d',d+`L${W+12} 57Z`)};
+  const ro=new ResizeObserver(()=>{W=box.clientWidth;L.forEach(line)});ro.observe(box);
+  box.addEventListener('pointermove',e=>{const b=box.getBoundingClientRect();for(const o of L){const y=e.clientY-o.el.getBoundingClientRect().top;o.goal=e.clientX-b.left;o.to=Math.max(0,1-Math.abs(y)/190)}});
+  box.addEventListener('pointerleave',()=>L.forEach(o=>o.to=0));
+  if(!calm)whileSeen(box,()=>{for(const o of L){if(o.to<.01&&o.b<.01)continue;o.b+=(o.to-o.b)*.1;o.x+=((o.goal??o.x)-o.x)*.14;line(o)}});
+}
+
 /* ---------- base: observe, then invite ---------- */
 const tint=['#8ba9d0','#c89f94','#6e9ba6','#3d5a80','#d3b5ac'];
 const stone=i=>`<svg viewBox="0 0 100 62"><path d="${['M6 40C4 18 28 4 54 5s42 18 40 36-24 18-48 18S8 58 6 40z','M5 36C8 12 34 6 58 8s38 14 36 32-20 18-46 18S2 56 5 36z','M8 44C2 22 24 8 46 5s46 10 48 32-22 22-44 22S12 60 8 44z'][i%3]}" fill="${tint[i%5]}"/><path d="M24 24c10-9 26-11 40-9" stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
 function seenList(){
   const o=[],s=n=>n===1?'':'s';
   if(V.stir>400||V.drops)o.push(V.drops?`You let ${V.drops} drop${s(V.drops)} fall into the water before reading on.`:'You stirred the water before reading on.');
+  if(V.turned>1)o.push('You carried the float around the framework yourself.');
   if(V.lifted)o.push(`You lifted ${V.lifted} referral${s(V.lifted)} by hand${V.owner?', then gave them all an owner.':' and didn’t hand them over.'}`);
   else if(V.owner)o.push('You went straight to giving every referral an owner.');
+  if(V.days||V.closed)o.push(V.closed?`You closed ${V.closed} referral${s(V.closed)} in the tracker${V.days?` over ${V.days} day${s(V.days)}`:''}.`:`You let ${V.days} day${s(V.days)} pass in the tracker and closed nothing yet.`);
   if(V.t1)o.push(`The original remote took you ${V.t1.toFixed(1)} seconds and ${V.m1} wrong tap${s(V.m1)}.${V.t2?` The redesign took ${V.t2.toFixed(1)}, with ${V.m2||'none'}.`:''}`);
   if(V.toys.length)o.push(`You ${V.toys[0]}${V.toys.length>1?` first, then ${V.toys.length-1} more thing${s(V.toys.length-1)}`:''}.`);
   return o;
