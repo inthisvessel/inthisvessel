@@ -130,7 +130,7 @@ h1 span{display:block}
 .base{background:linear-gradient(var(--mist),#e8ebf1 60%,var(--blush));padding-top:110px}
 .base-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:72px;align-items:start}
 .lead{margin-top:20px;font-size:20px;max-width:40ch}
-.obs{list-style:none;padding:0;margin:32px 0 24px}.obs li{display:grid;grid-template-columns:44px 1fr;gap:16px;align-items:center;padding:11px 0;line-height:1.45;border-top:1px solid rgba(27,35,46,.16)}.obs svg,#stones svg{display:block;width:100%;height:auto}
+.obs{list-style:none;padding:0;margin:32px 0 24px}.obs li{display:grid;grid-template-columns:60px 1fr;gap:20px;align-items:center;padding:18px 0;font-size:clamp(17px,1.35vw,19px);line-height:1.45;text-wrap:pretty;border-top:1px solid rgba(27,35,46,.16)}.obs svg,#stones svg{display:block;width:100%;height:auto}
 form{background:#f8fafc;border-radius:28px;padding:32px;display:grid;gap:10px}form h3{font-size:28px;margin-bottom:10px}form .row{margin-top:10px}
 fieldset{border:0;padding:0;margin:0 0 8px}legend,label{font-weight:600;font-size:15px;padding:0}.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pick button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid rgba(27,35,46,.25);background:none;font:500 15px var(--body);color:var(--ink);cursor:pointer}.pick button[aria-pressed=true]{background:var(--peri);border-color:var(--accent)}

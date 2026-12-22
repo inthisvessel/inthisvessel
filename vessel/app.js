@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2;
 /* what the visitor does, read back at the base; lives only in this page */
-const V={stir:0,time:{},born:performance.now(),down:0,back:0,menu:0,stages:new Set(),rules:[],pebbles:[],dropped:0,pace:'',lifted:0,owner:false,t1:0,t2:0,m1:0,m2:0,toys:[],turned:0,days:0,closed:0};
+const V={time:{},stages:new Set(),rules:[],pebbles:[],dropped:0,pace:'',lifted:0,owner:false,t1:0,t2:0,m1:0,m2:0,toys:[],turned:0,days:0,closed:0};
 
 /* run fn(dt, now) each frame while el is on screen */
 function whileSeen(el,fn){
@@ -19,9 +19,9 @@ function fit(cv,after){
 
 /* ---------- pebbles: the stones at the base, one per tap, worn by how the visitor was moving ---------- */
 const PACE={
-  slow:{ink:[.40,.65,.70],fill:'#6e9ba6',w:1.14,h:.84,words:'You took your time, so they came out wide and teal'},
-  steady:{ink:[.55,.66,.86],fill:'#8ba9d0',w:1,h:1,words:'You moved at an even pace, so they came out round and blue'},
-  quick:{ink:[.82,.60,.55],fill:'#c89f94',w:.74,h:.98,words:'You moved quickly, so they came out small and rose'}};
+  slow:{ink:[.40,.65,.70],fill:'#6e9ba6',w:1.14,h:.84},
+  steady:{ink:[.55,.66,.86],fill:'#8ba9d0',w:1,h:1},
+  quick:{ink:[.82,.60,.55],fill:'#c89f94',w:.74,h:.98}};
 /* turns: how often the hand changed direction, 0 to 1. More turns, a craggier stone. */
 function wearPebble(pace,turns){
   const P=PACE[pace],j=3+turns*7,x=v=>((v-50)*P.w+50+(Math.random()-.5)*j).toFixed(1),y=v=>(62-(62-v)*P.h+(Math.random()-.5)*j*.6).toFixed(1),a=x(6),b=y(40),f=(62-3).toFixed(0);
@@ -88,7 +88,7 @@ void main(){
     if(dt>0&&dt<140){
       const dx=x-px,dy=y-py,d=Math.hypot(dx,dy);
       if(d>1.5){
-        speed+=(d/dt-speed)*.045;moved+=d;if(y>L-B)V.stir+=d;const a=Math.atan2(dy,dx);let k=Math.abs(a-dir);if(k>Math.PI)k=TAU-k;turns+=((k>.7?1:0)-turns)*.05;dir=a;judge();
+        speed+=(d/dt-speed)*.045;moved+=d;const a=Math.atan2(dy,dx);let k=Math.abs(a-dir);if(k>Math.PI)k=TAU-k;turns+=((k>.7?1:0)-turns)*.05;dir=a;judge();
         if(!calm&&y>L-B&&Math.hypot(x-ex,y-ey)>24){ink.push({x,y,s:clamp(.35+d/60,.35,.9),t:now});if(ink.length>INK)ink.shift();if(Math.abs(y-L)<B*1.3)ripple(x,y-L,.6);ex=x;ey=y}
         for(const p of pebbles)if(p.wet){const q=Math.hypot(p.x-x,p.y-y);if(q<110){p.x+=clamp(dx,-24,24)*.35*(1-q/110);p.vy+=clamp(dy,-20,20)*.09*(1-q/110);p.a+=dx*.006}}
       }
@@ -382,50 +382,64 @@ setInterval(()=>{
   if(document.hidden)return;const el=document.elementFromPoint(innerWidth/2,innerHeight*.55),sec=el&&el.closest('section');
   if(sec&&PLACE[sec.id])V.time[sec.id]=(V.time[sec.id]||0)+.5;
 },500);
-{
-  let low=0,up=false,last=0;
-  addEventListener('scroll',()=>{const y=scrollY,quiet=performance.now()-last>1200;if(y>low){low=y;up=false}else if(!V.down&&quiet&&!up&&low-y>innerHeight*.6){up=true;V.back++;low=y}},{passive:true});
-  $('.nav').addEventListener('click',e=>{if(e.target.closest('nav a')){V.menu++;last=performance.now()+1500;low=1e9;setTimeout(()=>{low=scrollY;up=false},1500)}});
-}
 const span=n=>{n=Math.max(1,Math.round(n));const m=n/60|0,k=n%60,p=(v,w)=>`${v} ${w}${v===1?'':'s'}`;return m?p(m,'minute')+(k?` and ${p(k,'second')}`:''):p(k,'second')};
-/* every line here earns one large pebble */
+/* what the first thing they handed over says about them */
+const GIFT={
+  'handed me a novel':'The first thing you handed me was a novel. You start with the story.',
+  'handed me a kombucha':'The first thing you handed me was a drink. You looked after me before you asked me anything.',
+  'handed me salmon pasta':'The first thing you handed me was dinner. Good working relationships have started with less.',
+  'handed me a mixtape':'The first thing you handed me was a mixtape. You set the mood before you get to the facts.',
+  'handed me a television':'The first thing you handed me was a television. You got comfortable. Stay as long as you like.',
+  'handed me a trinket':'The first thing you handed me was a trinket, the one thing here with no job to do. You notice small, lovely things.',
+  'handed me the fraud line':'The first thing you handed me was the fraud line. You passed over dinner and went for the hard job.'};
+/* what lingering there suggests */
+const LINGER={hero:'You like to read the water before you get in.',how:'You wanted to know how I think before you saw what I’ve made.',care:'It’s hard to scroll past people who are waiting.',try:'You’d rather work a system than be told about it.',booth:'You wanted to feel the problem for yourself.',principles:'You look for what someone believes.',about:'You came for the work and stayed for the person.',resume:'You dig until you reach the bottom layer.'};
+/* the five things worth remembering about a visit; each earns one large pebble */
 function seenList(){
-  const o=[],s=n=>n===1?'':'s',add=(ok,t)=>{if(ok)o.push(t)};
-  add(V.stir>400,'You put your hand in the water before you went under.');
-  add(V.dropped,()=>`You dropped ${V.dropped===1?'a pebble':V.dropped+' pebbles'}. ${new Set(V.pebbles.map(p=>p.pace)).size>1?'Your pace changed as you went, so they came out in different shapes and colors':V.dropped===1?PACE[V.pace].words.replace('they','it'):PACE[V.pace].words}.`);
-  add(V.turned>1,'You carried the float around the framework yourself.');
-  add(V.stages.size,`You looked at ${V.stages.size===4?'all four stages':V.stages.size===1?'one more stage':V.stages.size+' stages'} of how I work.`);
-  add(V.lifted,`You lifted ${V.lifted} referral${s(V.lifted)} by hand, seven at a time at most.`);
-  add(V.owner,V.lifted?'Then you gave every referral an owner. You changed the system.':'You went straight to giving every referral an owner.');
-  add(V.days,`You let ${V.days} day${s(V.days)} pass in the tracker to see what would go quiet.`);
-  add(V.closed,`You got ${V.closed} patient${s(V.closed)} seen in the tracker.`);
-  add(V.t1,`The original remote took you ${V.t1.toFixed(1)} seconds, with ${V.m1||'no'} wrong tap${s(V.m1)}.`);
-  add(V.t2,`The redesign took you ${V.t2.toFixed(1)} seconds, with ${V.m2||'no'} wrong tap${s(V.m2)}.`);
-  add(V.rules.length,`You opened “${V.rules[V.rules.length-1]}”`);
-  add(V.toys.length,`You ${V.toys[0]}${V.toys.length>1?` first, then ${V.toys.length-1} more thing${s(V.toys.length-1)}`:''}.`);
-  const top=Object.entries(V.time).sort((a,b)=>b[1]-a[1])[0];
-  add(top&&top[1]>=2,()=>`You stayed longest ${PLACE[top[0]]}, about ${span(top[1])}.`);
-  add(V.down,()=>`You took ${span(V.down)} to reach the bottom.`);
-  add(V.down&&!V.menu,V.back?`You turned back ${V.back===1?'once':V.back+' times'} to look at something again.`:'You came down in one direction, without turning back.');
-  add(V.menu,'You used the menu to choose your own route.');
-  return o.map(x=>typeof x==='function'?x():x);
+  const o=[],s=n=>n===1?'':'s',tap=n=>n?`${n} wrong tap${s(n)}`:'no wrong taps',lifted=Math.min(V.lifted,213),left=214-lifted;
+  if(V.toys.length)o.push(GIFT[V.toys[0]]);
+  if(V.lifted&&V.owner)o.push(`You carried ${lifted} referral${s(lifted)} by hand. ${left} ${left===1?'was':'were'} still waiting, so you changed the system instead.`);
+  else if(V.owner)o.push('You didn’t carry a single referral by hand. You went straight for the system and gave all 214 an owner.');
+  else if(V.lifted)o.push(`You carried ${lifted} referral${s(lifted)} up by hand. ${left} ${left===1?'is':'are'} still down there, waiting for an owner.`);
+  if(V.t1&&V.t2){
+    const saved=(V.t1-V.t2)*40;
+    o.push(saved>=20?`In the dark, the old remote took you ${V.t1.toFixed(1)} seconds and the new one ${V.t2.toFixed(1)}. Over forty cues, you’d get ${span(saved)} of your night back.`:'You ran both remotes in the dark, and the old one barely slowed you down. You adapt fast. Someone on their first night might not.');
+  }else if(V.t1)o.push(`You found your cue in the dark in ${V.t1.toFixed(1)} seconds, with ${tap(V.m1)}, on a remote with no names on its icons.`);
+  if(V.pebbles.length){
+    const one=V.dropped===1,mixed=new Set(V.pebbles.map(p=>p.pace)).size>1;
+    o.push(mixed?'You kept changing pace at the surface, so your pebbles came out in different shapes and colors. Nobody else has this set.'
+      :`${{slow:'You took your time at the surface',steady:'You kept an even pace at the surface',quick:'You moved quickly at the surface'}[V.pace]}, so your ${one?'pebble':'pebbles'} came out ${{slow:'wide and teal',steady:'round and blue',quick:'small and rose'}[V.pace]}. Nobody else has ${one?'this one':'this set'}.`);
+  }
+  const long=Object.entries(V.time).filter(t=>t[1]>=2).sort((a,b)=>b[1]-a[1]),top=long.find(t=>t[0]!=='hero')||long[0];
+  if(top)o.push(`You stayed longest ${PLACE[top[0]]}, about ${span(top[1])}. ${LINGER[top[0]]}`);
+  return o;
+}
+/* smaller pebbles: a quiet trace of each stop, kept in the pile and out of the list */
+function traces(){
+  const t=Object.keys(PLACE).filter(k=>V.time[k]>=.5).map(k=>`You stopped ${PLACE[k]}.`);
+  if(V.stages.size)t.push('You followed the current around the framework.');
+  if(V.closed)t.push(V.closed===1?'You got one patient seen.':`You got ${V.closed} patients seen.`);
+  if(V.rules.length)t.push(`You opened “${V.rules[V.rules.length-1]}”`);
+  return t.concat(V.toys.slice(1).map(x=>`You also ${x}.`));
 }
 let told='';
 function report(){
-  const o=seenList(),key=o.join()+V.pebbles.length;if(key===told)return;told=key;
-  const hands=V.stir>400||V.dropped||V.turned>1||V.stages.size||V.lifted||V.owner||V.days||V.closed||V.t1||V.rules.length||V.toys.length;
-  $('#lead').textContent=!hands?'You came down without touching much. That’s behavior too: you probably know what you’re looking for.':V.lifted&&V.owner?'You tried it by hand before you changed the system. That’s how I work as well.':V.t1?'You’ll run something to understand it. We’d get along.':'You poke at things to see how they work. We’d get along.';
+  const o=seenList(),small=traces(),key=o.join()+small.join()+V.pebbles.length;if(key===told)return;told=key;
+  const hands=V.pebbles.length||V.stages.size||V.lifted||V.owner||V.days||V.closed||V.t1||V.rules.length||V.toys.length;
+  $('#lead').textContent=hands?'This is what I’d remember about your visit.':'You came down without touching much. That’s behavior too: you probably know what you’re looking for.';
   $('#obs').innerHTML=o.map((x,i)=>`<li>${stone(i)}<span>${x}</span></li>`).join('');
-  /* big pebbles first, then the visitor's own, exactly as they were dropped at the rim */
   const note={slow:'You were taking your time when you dropped this one.',steady:'You were moving at an even pace when you dropped this one.',quick:'You were moving quickly when you dropped this one.'};
-  $('#stones').innerHTML=o.map((x,i)=>`<button type="button" aria-pressed="false" aria-label="Insight ${i+1}" style="--s:${[1.06,.9,1.14,.96,1.1,.86,1.02][i%7]}">${stone(i).replace('<svg',`<svg aria-hidden="true" style="animation-delay:${(i*.07).toFixed(2)}s"`)}</button>`).join('')
-    +V.pebbles.map((p,i)=>`<button type="button" aria-pressed="false" aria-label="Pebble you dropped, ${i+1}" style="--s:${(PACE[p.pace].w*p.size*.6).toFixed(2)}"><svg aria-hidden="true" viewBox="${50-50*PACE[p.pace].w} 0 ${100*PACE[p.pace].w} 62" style="animation-delay:${(.6+i*.08).toFixed(2)}s"><path d="${p.d}" fill="${PACE[p.pace].fill}"/><path d="${p.shine}" stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none" stroke-linecap="round"/></svg></button>`).join('');
-  const lines=o.concat(V.pebbles.map(p=>note[p.pace])),bs=$$('#stones button');
+  const btn=(label,size,svg,at)=>`<button type="button" aria-pressed="false" aria-label="${label}" style="--s:${size.toFixed(2)}">${svg.replace('<svg',`<svg aria-hidden="true" style="animation-delay:${at.toFixed(2)}s"`)}</button>`;
+  /* insights first, then stops, then the visitor's own, exactly as they were dropped at the rim */
+  $('#stones').innerHTML=o.map((x,i)=>btn(`Insight ${i+1}`,[1.22,1.06,1.28,1.1,1.18][i%5],stone(i),i*.07)).join('')
+    +small.map((x,i)=>btn(`Stop ${i+1}`,[.72,.6,.78,.66][i%4],stone(i+2),.35+i*.05)).join('')
+    +V.pebbles.map((p,i)=>btn(`Pebble you dropped, ${i+1}`,PACE[p.pace].w*p.size*.6,`<svg viewBox="${50-50*PACE[p.pace].w} 0 ${100*PACE[p.pace].w} 62"><path d="${p.d}" fill="${PACE[p.pace].fill}"/><path d="${p.shine}" stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,.7+i*.06)).join('');
+  const lines=o.concat(small,V.pebbles.map(p=>note[p.pace])),bs=$$('#stones button');
   const pick=b=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));$('#told').textContent=lines[bs.indexOf(b)]};
   bs.forEach(b=>{b.addEventListener('click',()=>pick(b));b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')pick(b)})});
   $('#told').textContent='Pick up a pebble to see what it remembers.';
 }
-new IntersectionObserver(([e])=>{if(e.isIntersecting){if(!V.down)V.down=(performance.now()-V.born)/1000;report()}},{threshold:.05}).observe($('#base'));
+new IntersectionObserver(([e])=>{if(e.isIntersecting)report()},{threshold:.05}).observe($('#base'));
 new IntersectionObserver(([e])=>$('#stones').classList.toggle('in',e.isIntersecting),{threshold:.3}).observe($('.floor'));
 report();
 
