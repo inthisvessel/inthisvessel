@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2;
 /* what the visitor does, read back at the base; lives only in this page */
-const V={petals:[],dropped:0,pace:'',lifted:0,owner:false,t1:0,t2:0,m1:0,m2:0,toys:[],turned:0,days:0,closed:0};
+const V={pebbles:[],dropped:0,pace:'',lifted:0,owner:false,t1:0,t2:0,m1:0,m2:0,toys:[],turned:0,days:0,closed:0};
 
 /* run fn(dt, now) each frame while el is on screen */
 function whileSeen(el,fn){
@@ -17,24 +17,23 @@ function fit(cv,after){
   const ro=new ResizeObserver(size);ro.observe(cv);size();return s;
 }
 
-/* ---------- petals: one shape per tap, grown from how the visitor was moving ---------- */
+/* ---------- pebbles: the stones at the base, one per tap, worn by how the visitor was moving ---------- */
 const PACE={
-  slow:{ink:[.40,.65,.70],tip:'#e6f4f5',root:'#86b7c2',words:'You took your time, so they opened wide and pale'},
-  steady:{ink:[.55,.58,.84],tip:'#eceefd',root:'#94a4dc',words:'You moved at an even pace, so they came out rounded and violet'},
-  quick:{ink:[.82,.52,.47],tip:'#fdebe5',root:'#e2917d',words:'You moved quickly, so they came out slim and coral'}};
-/* turns: how often the hand changed direction, 0 to 1. More turns, more ruffle. */
-function growPetal(pace,turns){
-  const r=(a,b)=>a+Math.random()*(b-a),w={slow:r(40,50),steady:r(31,39),quick:r(20,27)}[pace],n=pace==='slow'?r(7,14):pace==='steady'?r(1,6):-r(4,10),k=turns*9,l=r(.86,1.1),q=r(.86,1.1),f=x=>x.toFixed(1);
-  return{pace,size:r(.85,1.12),
-    d:`M0 0C${f(-w*.7*l)} -12 ${f(-w*1.25*l-k)} -48 ${f(-w*l+k*.4)} -68C${f(-w*.95*l-k)} -86 ${f(-w*.45)} -104 0 ${f(-98+n)}C${f(w*.45)} -104 ${f(w*.95*q+k)} -86 ${f(w*q-k*.4)} -68C${f(w*1.25*q+k)} -48 ${f(w*.7*q)} -12 0 0Z`,
-    v:`M0 -6C-2 -34 1 -60 0 -82M-1 -14C${f(-w*.3)} -34 ${f(-w*.5)} -52 ${f(-w*.52)} -70M1 -14C${f(w*.3)} -34 ${f(w*.5)} -52 ${f(w*.52)} -70`};
+  slow:{ink:[.40,.65,.70],fill:'#6e9ba6',w:1.14,h:.84,words:'You took your time, so they came out wide and teal'},
+  steady:{ink:[.55,.66,.86],fill:'#8ba9d0',w:1,h:1,words:'You moved at an even pace, so they came out round and blue'},
+  quick:{ink:[.82,.60,.55],fill:'#c89f94',w:.74,h:.98,words:'You moved quickly, so they came out small and rose'}};
+/* turns: how often the hand changed direction, 0 to 1. More turns, a craggier stone. */
+function wearPebble(pace,turns){
+  const P=PACE[pace],j=3+turns*7,x=v=>((v-50)*P.w+50+(Math.random()-.5)*j).toFixed(1),y=v=>(62-(62-v)*P.h+(Math.random()-.5)*j*.6).toFixed(1),a=x(6),b=y(40),f=(62-3).toFixed(0);
+  return{pace,size:.86+Math.random()*.26,d:`M${a} ${b}C${x(4)} ${y(18)} ${x(28)} ${y(4)} ${x(54)} ${y(5)}S${x(96)} ${y(23)} ${x(94)} ${y(41)}S${x(70)} ${f} ${x(46)} ${f}S${x(8)} ${y(58)} ${a} ${b}Z`,
+    shine:`M${x(26)} ${y(24)}C${x(35)} ${y(15)} ${x(50)} ${y(13)} ${x(63)} ${y(15)}`};
 }
 
-/* ---------- rim: a still pool seen from just above, with ink and petals ---------- */
+/* ---------- rim: a still pool seen from just above, with ink and pebbles ---------- */
 {
   const hero=$('#hero'),gc=$('#water'),RIP=10,INK=28;
-  let W=1,H=1,L=1,B=1,rip=[],ink=[],petals=[],pace='steady',tint=[...PACE.steady.ink],speed=.6,turns=0,dir=0,moved=0,px=0,py=0,pt=0,ex=0,ey=0,lastTap=0,now=0,fine=1,slow=0,prev=0;
-  const S=fit($('#petals'),s=>{const ow=W;W=s.w;H=s.h;L=H*.605;B=H*.062;petals.forEach(p=>p.x*=W/ow)});
+  let W=1,H=1,L=1,B=1,rip=[],ink=[],pebbles=[],spray=[],pace='steady',tint=[...PACE.steady.ink],speed=.6,turns=0,dir=0,moved=0,px=0,py=0,pt=0,ex=0,ey=0,lastTap=0,now=0,fine=1,slow=0,prev=0;
+  const S=fit($('#pebbles'),s=>{const ow=W;W=s.w;H=s.h;L=H*.605;B=H*.062;pebbles.forEach(p=>p.x*=W/ow)});
   const FS=`precision highp float;uniform vec2 R;uniform float L,B,T,D;uniform vec4 rip[${RIP}],ink[${INK}];uniform vec3 C;
 float hs(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.35);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
@@ -91,15 +90,15 @@ void main(){
       if(d>1.5){
         speed+=(d/dt-speed)*.045;moved+=d;const a=Math.atan2(dy,dx);let k=Math.abs(a-dir);if(k>Math.PI)k=TAU-k;turns+=((k>.7?1:0)-turns)*.05;dir=a;judge();
         if(!calm&&y>L-B&&Math.hypot(x-ex,y-ey)>24){ink.push({x,y,s:clamp(.35+d/60,.35,.9),t:now});if(ink.length>INK)ink.shift();if(Math.abs(y-L)<B*1.3)ripple(x,y-L,.35);ex=x;ey=y}
-        for(const p of petals)if(p.on){const q=Math.hypot(p.x-x,(p.y-y)*3);if(q<120){p.vx+=clamp(dx,-20,20)*.02*(1-q/120);p.vr+=dx*.0006}}
       }
     }
     px=x;py=y;pt=e.timeStamp;
   });
   function drop(x,y,mine){
-    const g=growPetal(pace,turns),lie=L+(Math.random()-.5)*B*1.1,p={...g,mine,path:new Path2D(g.d),vein:new Path2D(g.v),x,y:Math.min(y,lie-70),lie,vx:0,vy:0,a:Math.random()*TAU,vr:(Math.random()-.5)*.03,f:Math.random()*TAU,on:false,t:now};
-    if(calm){p.y=lie;p.on=true}
-    petals.push(p);if(petals.length>16)petals.shift();if(mine){V.petals.push(g);if(V.petals.length>24)V.petals.shift();V.pace=pace;V.dropped++}
+    const g=wearPebble(pace,turns),lie=L+(Math.random()-.5)*B,p={...g,path:new Path2D(g.d),gleam:new Path2D(g.shine),x,y:Math.min(y,lie-60),lie,vy:1,a:(Math.random()-.5)*.8,vr:(Math.random()-.5)*.05,f:Math.random()*TAU,wet:0};
+    if(calm){p.y=L+B+30+Math.random()*30;p.wet=1;p.a*=.4}
+    pebbles.push(p);if(pebbles.length>16)pebbles.shift();
+    if(mine){V.pebbles.push(g);if(V.pebbles.length>24)V.pebbles.shift();V.pace=pace;V.dropped++}
   }
   hero.addEventListener('click',e=>{
     if(e.target.closest('a'))return;const b=hero.getBoundingClientRect(),gap=e.timeStamp-lastTap;
@@ -109,29 +108,31 @@ void main(){
   whileSeen(hero,(dt,t)=>{
     const gap=t-prev;prev=t;now=t;const k=clamp(gap/16.7,.3,6);
     if(gap<400){slow+=((gap>28?1:0)-slow)*.08;if(slow>.7&&fine>.35){fine*=.7;slow=0}}
-    const {c,w,h}=S,dive=clamp(scrollY/(h*.75),0,1);
+    const {c,w,h}=S;
     PACE[pace].ink.forEach((v,i)=>tint[i]+=(v-tint[i])*.03*k);
     rip=rip.filter(r=>t-r.t<5000);ink=ink.filter(i=>t-i.t<7000);paint(t);
-    c.clearRect(0,0,w,h);const unit=clamp(w/1440,.5,1)*.92;
-    for(const p of petals){
-      let sx=1,sy=1,y=p.y,al=1;
-      if(!p.on){
-        p.vy=Math.min(p.vy+.06*k,3);p.f+=.045*k;p.x+=Math.sin(p.f)*1.5*k;p.y+=p.vy*(.75+.25*Math.cos(p.f*2))*k;p.a+=(p.vr+Math.cos(p.f)*.012)*k;sx=.45+.55*Math.abs(Math.cos(p.f*.7));y=p.y;
-        const n=clamp((p.y-(p.lie-70))/70,0,1);sy=1-.66*n;sx+=(1-sx)*n;
-        if(p.y>=p.lie){p.y=p.lie;p.on=true;p.vx=Math.sin(p.f)*.5;ripple(p.x,p.lie-L,1.1);y=p.y}
-      }else{
-        for(const r of rip){const d=p.x-r.x,l=Math.abs(d)+1,a=(t-r.t)/1000;if(a<2&&Math.abs(l-a*135)<40)p.vx+=d/l*.012*r.s}
-        p.vx*=.985**k;p.vr*=.985**k;const lim=w/2*.86;p.x+=p.vx*k+(calm?0:Math.sin(t/4200+p.f)*.09);if(Math.abs(p.x-w/2)>lim)p.vx-=Math.sign(p.x-w/2)*.02;
-        p.a+=p.vr+(calm?0:Math.sin(t/3100+p.f)*.0008);y=p.y+(calm?0:Math.sin(t/1100+p.f)*1.6);sy=.34;
-        if(dive){y+=dive*dive*h*.42;sy=.34+dive*.5;al=1-clamp((dive-.55)/.45,0,1)}
+    c.clearRect(0,0,w,h);const unit=clamp(w/1440,.55,1)*.78;
+    pebbles=pebbles.filter(p=>p.y<h*.99);
+    for(const p of pebbles){
+      if(!calm){
+        if(!p.wet){
+          p.vy+=.32*k;p.y+=p.vy*k;p.a+=p.vr*k;
+          if(p.y>=p.lie){p.y=p.lie;p.wet=.001;ripple(p.x,p.lie-L,1.25);
+            for(let i=0;i<9;i++)spray.push({x:p.x+(Math.random()-.5)*26,y:p.lie-4,vx:(Math.random()-.5)*3.4,vy:-2-Math.random()*3.6,r:1.4+Math.random()*2.6});
+            for(let i=0;i<7;i++)spray.push({x:p.x+(Math.random()-.5)*30,y:p.lie+30+Math.random()*50,vx:0,vy:-.5-Math.random()*.7,r:1.2+Math.random()*2.6,up:1});p.vy=Math.min(p.vy,9)}
+        }else{p.wet+=.016*k;p.vy+=(1.15-p.vy)*.09*k;p.y+=p.vy*k;p.f+=.03*k;p.x+=Math.sin(p.f)*.45*k;p.a+=Math.cos(p.f)*.004*k}
       }
-      const z=p.size*unit*(p.on?.78+.3*(p.lie-L+B)/(2*B):1),A=PACE[p.pace];
-      if(p.on&&!dive){c.save();c.translate(p.x+3,y+7);c.scale(z,z*sy);c.rotate(p.a);c.translate(0,50);c.fillStyle='rgba(45,72,110,.2)';c.fill(p.path);c.restore()}
-      c.save();c.globalAlpha=al;c.translate(p.x,y);c.scale(z*sx,z*sy);c.rotate(p.a);c.translate(0,50);
-      const g=c.createLinearGradient(0,0,0,-100);g.addColorStop(0,A.root);g.addColorStop(.75,A.tip);c.fillStyle=g;c.fill(p.path);c.strokeStyle=A.root;c.globalAlpha=al*.55;c.lineWidth=1.1;c.stroke(p.vein);c.restore();
+      /* deeper means dimmer: it is on its way to the base */
+      const deep=clamp((p.y-L)/(h-L),0,1),z=p.size*unit;
+      c.save();c.globalAlpha=p.wet?clamp(1.05-deep*1.15,0,1):1;c.translate(p.x,p.y);c.rotate(p.a);c.scale(z,z);c.translate(-50,-34);
+      c.fillStyle=PACE[p.pace].fill;c.fill(p.path);if(p.wet){c.fillStyle=`rgba(61,90,128,${(.12+deep*.4).toFixed(2)})`;c.fill(p.path)}
+      c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=4;c.lineCap='round';c.stroke(p.gleam);c.restore();
     }
+    spray=spray.filter(b=>{b.x+=b.vx*k;b.y+=b.vy*k;if(!b.up)b.vy+=.24*k;c.beginPath();c.arc(b.x,b.y,b.r,0,TAU);
+      if(b.up){c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.1;c.stroke();return b.y>L+B*.6}
+      c.fillStyle='rgba(168,193,226,.9)';c.fill();return b.y<L+B*.7});
   });
-  /* one petal falls on arrival, to show what the water does */
+  /* one pebble falls on arrival, to show what the water does */
   setTimeout(()=>drop(W*.7,H*.15,false),calm?0:900);
 }
 
@@ -376,7 +377,7 @@ const tint=['#8ba9d0','#c89f94','#6e9ba6','#3d5a80','#d3b5ac'];
 const stone=i=>`<svg viewBox="0 0 100 62"><path d="${['M6 40C4 18 28 4 54 5s42 18 40 36-24 18-48 18S8 58 6 40z','M5 36C8 12 34 6 58 8s38 14 36 32-20 18-46 18S2 56 5 36z','M8 44C2 22 24 8 46 5s46 10 48 32-22 22-44 22S12 60 8 44z'][i%3]}" fill="${tint[i%5]}"/><path d="M24 24c10-9 26-11 40-9" stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
 function seenList(){
   const o=[],s=n=>n===1?'':'s';
-  if(V.dropped)o.push(`You dropped ${V.dropped===1?'a petal':V.dropped+' petals'}. ${new Set(V.petals.map(p=>p.pace)).size>1?'Your pace changed as you went, so they grew in different shapes and colors':V.dropped===1?PACE[V.pace].words.replace('they','it'):PACE[V.pace].words}.`);
+  if(V.dropped)o.push(`You dropped ${V.dropped===1?'a pebble':V.dropped+' pebbles'}. ${new Set(V.pebbles.map(p=>p.pace)).size>1?'Your pace changed as you went, so they came out in different shapes and colors':V.dropped===1?PACE[V.pace].words.replace('they','it'):PACE[V.pace].words}.`);
   if(V.turned>1)o.push('You carried the float around the framework yourself.');
   if(V.lifted)o.push(`You lifted ${V.lifted} referral${s(V.lifted)} by hand${V.owner?', then gave them all an owner.':' and didn’t hand them over.'}`);
   else if(V.owner)o.push('You went straight to giving every referral an owner.');
@@ -390,10 +391,9 @@ function report(){
   $('#lead').textContent=!o.length?'You came straight down without touching much. That’s behavior too: you probably know what you’re looking for.':V.lifted&&V.owner?'You tried it by hand before you changed the system. That’s how I work as well.':V.t1?'You’ll run something to understand it. We’d get along.':'You poke at things to see how they work. We’d get along.';
   $('#obs').innerHTML=o.map((x,i)=>`<li>${stone(i)}<span>${x}</span></li>`).join('');
   $('#stones').innerHTML=(o.length?o:[0]).map((_,i)=>stone(i)).join('').replace(/<svg/g,()=>`<svg style="animation-delay:${(Math.random()*.5).toFixed(2)}s"`);
-  /* the visitor's own petals, exactly as they grew at the rim, settled around the stones */
-  const n=V.petals.length;$('#bed').innerHTML=V.petals.map((p,i)=>{
-    const h=(i*.618+.13)%1,x=50+(h-.5)*Math.min(66,22+n*6),A=PACE[p.pace],z=clamp(innerWidth/12,50,104)*p.size;
-    return `<svg viewBox="-60 -110 120 120" style="width:${z}px;left:calc(${x.toFixed(1)}% - ${z/2}px);bottom:${8+(i*7)%16}px;rotate:${((i*47)%130-65)+(i%2?90:-90)*.45}deg;animation-delay:${(.3+i*.12).toFixed(2)}s"><defs><linearGradient id="pg${i}" x1="0" y1="1" x2="0" y2="0"><stop stop-color="${A.root}"/><stop offset=".75" stop-color="${A.tip}"/></linearGradient></defs><path d="${p.d}" fill="url(#pg${i})" stroke="${A.root}" stroke-opacity=".5"/><path d="${p.v}" fill="none" stroke="${A.root}" stroke-opacity=".6" stroke-width="1.2"/></svg>`}).join('');
+  /* the visitor's own pebbles, exactly as they were dropped at the rim, piled with the rest */
+  const box=$('#stones');box.insertAdjacentHTML('beforeend',V.pebbles.map((p,i)=>`<svg viewBox="${50-50*PACE[p.pace].w} 0 ${100*PACE[p.pace].w} 62" style="--s:${(PACE[p.pace].w*p.size).toFixed(2)};translate:${((i*37)%9)-4}px;animation-delay:${(.35+i*.09).toFixed(2)}s"><path d="${p.d}" fill="${PACE[p.pace].fill}"/><path d="${p.shine}" stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`).join(''));
+  box.classList.toggle('many',box.children.length>7);
 }
 new IntersectionObserver(([e])=>{if(e.isIntersecting)report()},{threshold:.05}).observe($('#base'));
 new IntersectionObserver(([e])=>$('#stones').classList.toggle('in',e.isIntersecting),{threshold:.3}).observe($('.floor'));
