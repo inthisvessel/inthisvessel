@@ -184,7 +184,7 @@ h1 span {
 .hero #pebbles {
   pointer-events: none;
 }
-.open {
+.roles {
   position: absolute;
   inset: calc(19.5% + 54px) 0 auto;
   margin: auto;
@@ -1384,7 +1384,7 @@ footer {
     font-size: 15px;
     top: 18%;
   }
-  .open {
+  .roles {
     top: calc(18% + 46px);
     font-size: 14px;
   }
@@ -1424,7 +1424,7 @@ footer {
     max-width: none;
     top: 17.5%;
   }
-  .open {
+  .roles {
     top: calc(17.5% + 28px);
   }
   h1 {

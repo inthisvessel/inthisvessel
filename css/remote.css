@@ -295,7 +295,7 @@
     border-top: 1px solid var(--line);
   }
 }
-.next {
+.next-case {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
@@ -304,18 +304,18 @@
   text-decoration: none;
   transition: transform 0.3s;
 }
-.next:hover {
+.next-case:hover {
   transform: translateY(-3px);
 }
-.next h3 {
+.next-case h3 {
   font-size: clamp(30px, 4vw, 48px);
   margin-top: 8px;
 }
-.next .arr {
+.next-case .arr {
   font-size: 36px;
   transition: transform 0.3s;
 }
-.next:hover .arr {
+.next-case:hover .arr {
   transform: translateX(6px);
 }
 /* working phone prototype */
