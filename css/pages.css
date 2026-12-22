@@ -4,14 +4,12 @@
   --r-lg: 22px;
   --r-md: 14px;
   --r-pill: 999px;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 * {
   box-sizing: border-box;
-}
-:root {
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 html {
   scroll-behavior: smooth;
@@ -38,9 +36,6 @@ body::before {
   height: env(safe-area-inset-top, 0px);
   z-index: 30;
   background: var(--bg);
-}
-img {
-  max-width: 100%;
 }
 [hidden] {
   display: none !important;
@@ -240,8 +235,7 @@ p {
   max-width: 64ch;
   color: var(--muted);
 }
-.prose b,
-.prose strong {
+.prose b {
   color: var(--ink);
   font-weight: 600;
 }
@@ -253,7 +247,7 @@ p {
   letter-spacing: -0.015em;
 }
 
-/* cards */
+/* two-column grid */
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -265,8 +259,7 @@ p {
   }
 }
 
-/* next case */
-
+/* footer */
 footer {
   padding-block: 32px 40px;
   background: var(--blush);

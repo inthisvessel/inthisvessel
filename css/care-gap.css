@@ -327,20 +327,6 @@ button {
     grid-template-columns: 1fr;
   }
 }
-.card {
-  padding: 26px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-}
-.card h4 {
-  font-size: 21px;
-}
-.card p {
-  color: var(--muted);
-  font-size: 15.5px;
-}
 .big-quote {
   font: 500 clamp(26px, 3.4vw, 42px)/1.2 var(--display);
   max-width: 26ch;

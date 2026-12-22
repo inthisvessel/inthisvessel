@@ -24,12 +24,16 @@ window.Visit = (() => {
     try {
       const s = JSON.parse(sessionStorage.getItem(KEY));
       if (s) Object.assign(V, s, { stages: new Set(s.stages) });
-    } catch (e) {}
+    } catch {
+      /* storage is blocked: the visit just stays on this page */
+    }
   };
   const save = () => {
     try {
       sessionStorage.setItem(KEY, JSON.stringify({ ...V, stages: [...V.stages] }));
-    } catch (e) {}
+    } catch {
+      /* storage is blocked: the visit just stays on this page */
+    }
   };
   load();
   addEventListener('pagehide', save);

@@ -126,7 +126,8 @@
     phaseCur = cur;
     railLinks.forEach((a, i) => {
       a.classList.toggle('on', i === cur);
-      i === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+      if (i === cur) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
     });
   }
   addEventListener('scroll', onScroll, { passive: true });
@@ -166,7 +167,8 @@
         n = Math.round(target * ease(p));
       paint(n);
       calDay.textContent = Math.min(n, 365);
-      p < 1 ? (calRaf = requestAnimationFrame(step)) : finish();
+      if (p < 1) calRaf = requestAnimationFrame(step);
+      else finish();
     };
     calRaf = requestAnimationFrame(step);
   }

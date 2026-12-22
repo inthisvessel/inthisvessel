@@ -137,12 +137,6 @@
     );
   }
   deck.addEventListener('click', next);
-  deck.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      next();
-    }
-  });
   $('#draw').addEventListener('click', next);
   lay();
 

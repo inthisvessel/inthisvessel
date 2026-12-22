@@ -123,7 +123,7 @@
       <div class="audit glass">
         <div><div class="dots" id="dots" role="img" aria-label="214 referrals, colored by the selected view"></div></div>
         <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
-          <div class="seg" role="group" aria-label="Color referrals by" id="dimBtns"><button type="button" aria-pressed="true" data-dim="age">Age</button><button type="button" aria-pressed="false" data-dim="stall">Where it stalled</button><button type="button" aria-pressed="false" data-dim="next">Next action</button></div>
+          <div class="seg" role="group" aria-label="Color referrals by"><button type="button" aria-pressed="true" data-dim="age">Age</button><button type="button" aria-pressed="false" data-dim="stall">Where it stalled</button><button type="button" aria-pressed="false" data-dim="next">Next action</button></div>
           <p class="audit-note" id="auditNote" aria-live="polite"></p>
           <ul class="legend" id="legend"></ul>
           <span class="tag">Illustrative data</span>
@@ -314,11 +314,11 @@
             <div class="block"><h5>Status taxonomy</h5><small>Five states replaced 14 free-text spellings</small><div class="tax"><div><span class="st open">Open</span>Logged, not started</div><div><span class="st awaiting">Awaiting docs</span>Aid paperwork pending</div><div><span class="st sent">Sent</span>Complete packet sent</div><div><span class="st scheduled">Scheduled</span>Appointment booked</div><div><span class="st closed">Closed</span>Patient seen</div></div></div>
             <div class="block"><h5>Specialist contact card</h5><small>One per office, from the phone survey</small><dl class="kv"><dt>Office</dt><dd>Partner hospital, GI</dd><dt>Contact</dt><dd>Fax, then call to confirm</dd><dt>Aid rep</dt><dd>Direct line on file</dd><dt>Requires</dt><dd>Clinical notes + aid approval</dd></dl></div>
             <div class="block check"><h5>Per-office checklist <span class="tag try">Try it</span></h5><small>Check every item to clear the packet</small>
-              <label><input type="checkbox" id="ck1">Provider clinical notes attached</label>
-              <label><input type="checkbox" id="ck2">Office’s own aid application complete</label>
-              <label><input type="checkbox" id="ck3">Proof of income attached</label>
-              <label><input type="checkbox" id="ck4">Office-specific intake form</label>
-              <label><input type="checkbox" id="ck5">Cover sheet to named contact</label>
+              <label><input type="checkbox">Provider clinical notes attached</label>
+              <label><input type="checkbox">Office’s own aid application complete</label>
+              <label><input type="checkbox">Proof of income attached</label>
+              <label><input type="checkbox">Office-specific intake form</label>
+              <label><input type="checkbox">Cover sheet to named contact</label>
               <output id="ckOut" aria-live="polite">0 of 5 ready</output>
             </div>
           </div>

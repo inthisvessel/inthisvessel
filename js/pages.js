@@ -43,7 +43,7 @@
       return { p, u, path: new Path2D(p.d), gleam: new Path2D(p.shine), y: null, vy: 1, a: 0, still: true };
     }
     const N = { care: 26, booth: 46, about: 34 }[page],
-      bits = Array.from({ length: N }, (_, i) => ({
+      bits = Array.from({ length: N }, () => ({
         x: Math.random(),
         y: Math.random(),
         s: 0.5 + Math.random(),
@@ -228,7 +228,7 @@
       ? 'They came from how you moved and what you read. They’ll be waiting at the base.'
       : 'Tap the water at the top of this page, or read to the end, and something will settle here.';
     $('#held').innerHTML =
-      read.map((k, i) => stone(i).replace('<svg', `<svg style="--s:1.15;animation-delay:${i * 0.08}s"`)).join('') +
+      read.map((_, i) => stone(i).replace('<svg', `<svg style="--s:1.15;animation-delay:${i * 0.08}s"`)).join('') +
       V.pebbles
         .map((p, i) =>
           pebbleSvg(p).replace(

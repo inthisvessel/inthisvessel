@@ -98,9 +98,6 @@
   gap: 10px;
   min-width: 0;
 }
-.card h3 {
-  font-size: 22px;
-}
 .card p {
   color: var(--muted);
   font-size: 15.5px;
@@ -126,6 +123,7 @@
   width: 100%;
 }
 .flip-in {
+  display: block;
   position: relative;
   width: 100%;
   height: 100%;
@@ -152,7 +150,7 @@
   background: var(--ink);
   color: var(--bg);
 }
-.flip-back p {
+.flip-back .flip-text {
   color: color-mix(in srgb, var(--bg) 80%, transparent);
 }
 .flip .hint {
@@ -160,13 +158,12 @@
   font: 500 14px var(--body);
   color: var(--muted);
 }
-.flip-back .hint {
-  color: color-mix(in srgb, var(--bg) 60%, transparent);
+.flip-title {
+  font: 500 22px/1.08 var(--display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
-.flip h3 {
-  font-size: 22px;
-}
-.flip p {
+.flip-text {
   font-size: 15px;
   color: var(--muted);
 }
@@ -321,7 +318,7 @@
 .next:hover .arr {
   transform: translateX(6px);
 }
-/* page-specific: working phone prototype, contrast lab, audit cards */
+/* working phone prototype */
 .proto {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -940,11 +937,11 @@
   place-items: center;
   font: 600 13px var(--body);
 }
-.hot-list p {
+.hot-text {
   color: var(--muted);
   font-size: 14.5px;
 }
-.hot-list b {
+.hot-text b {
   color: var(--ink);
   font-weight: 600;
 }

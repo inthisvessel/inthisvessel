@@ -35,7 +35,7 @@
       cv.width = s.w * d;
       cv.height = s.h * d;
       c.setTransform(d, 0, 0, d, 0, 0);
-      after && after(s);
+      if (after) after(s);
     };
     const ro = new ResizeObserver(size);
     ro.observe(cv);
@@ -251,7 +251,7 @@ void main(){
       const y = e.clientY - b.top;
       drop(e.clientX - b.left, y > L - 90 ? H * 0.17 : y, true);
     });
-    whileSeen(hero, (dt, t) => {
+    whileSeen(hero, (_, t) => {
       const gap = t - prev;
       prev = t;
       now = t;
@@ -440,11 +440,11 @@ void main(){
       t0 = performance.now();
       P = null;
       const left = slips.filter(s => s.slot < 0),
-        keep = Math.min(OPEN, left.length);
+        stay = Math.min(OPEN, left.length);
       left
         .sort((a, b) => a.y - b.y)
         .forEach((s, k) => {
-          s.q = k < left.length - keep ? { at: calm ? 0 : 300 + k * 24 } : { open: k - (left.length - keep) };
+          s.q = k < left.length - stay ? { at: calm ? 0 : 300 + k * 24 } : { open: k - (left.length - stay) };
         });
       H.textContent = 'Now they move without you.';
       Pt.textContent =
@@ -453,7 +453,7 @@ void main(){
       own.textContent = 'Take the owner away';
       lineL.textContent = 'Next in line';
     });
-    whileSeen(sec, (dt, t) => {
+    whileSeen(sec, (_, t) => {
       const { c, w, h } = S;
       c.clearRect(0, 0, w, h);
       let mine = new Set();
@@ -531,7 +531,7 @@ void main(){
         c.save();
         c.translate(s.x, s.y);
         c.rotate(s.a);
-        c.fillStyle = hot == 2 ? '#ffd2af' : hot ? '#ffffff' : '#8fa5c8';
+        c.fillStyle = hot === 2 ? '#ffd2af' : hot ? '#ffffff' : '#8fa5c8';
         c.fillRect(-sw / 2, -sh / 2, sw, sh);
         c.fillStyle = hot ? 'rgba(61,90,128,.65)' : 'rgba(22,35,58,.5)';
         c.fillRect(-sw * 0.34, -sh * 0.22, sw * 0.68, 1.4);
@@ -855,7 +855,7 @@ void main(){
         give(o);
       });
     });
-    whileSeen(pool, (dt, t) => {
+    whileSeen(pool, (_, t) => {
       const s = it[0].b.offsetWidth,
         R = s * 0.46,
         J = jen.clientWidth * 0.56;
@@ -1095,7 +1095,8 @@ void main(){
         if (done) act.innerHTML = '<div class="fin">Done</div>';
         else if (!act.querySelector('button'))
           act.innerHTML = `<button type="button" style="width:100%" data-id="${r.id}" aria-label="Move ${r.name} forward">Move forward</button>`;
-        box.children[rows.indexOf(r)] !== li && box.insertBefore(li, box.children[rows.indexOf(r)] || null);
+        const at = box.children[rows.indexOf(r)];
+        if (at !== li) box.insertBefore(li, at || null);
       }
       if (!calm)
         rows.forEach(r => {
@@ -1112,7 +1113,7 @@ void main(){
     box.addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) return;
-      const r = rows.find(r => r.id == b.dataset.id);
+      const r = rows.find(x => String(x.id) === b.dataset.id);
       r.st++;
       r.q = 0;
       if (r.st === 4) V.closed++;
@@ -1391,9 +1392,9 @@ void main(){
       `<button type="button" aria-pressed="false" aria-label="${label}" style="--s:${size.toFixed(2)}">${svg.replace('<svg', `<svg aria-hidden="true" style="animation-delay:${at.toFixed(2)}s"`)}</button>`;
     /* insights first, then stops, then the visitor's own, exactly as they were dropped at the rim */
     $('#stones').innerHTML =
-      o.map((x, i) => btn(`Insight ${i + 1}`, [1.22, 1.06, 1.28, 1.1, 1.18][i % 5], stone(i), i * 0.07)).join('') +
+      o.map((_, i) => btn(`Insight ${i + 1}`, [1.22, 1.06, 1.28, 1.1, 1.18][i % 5], stone(i), i * 0.07)).join('') +
       small
-        .map((x, i) => btn(`Stop ${i + 1}`, [0.72, 0.6, 0.78, 0.66][i % 4], stone(i + 2), 0.35 + i * 0.05))
+        .map((_, i) => btn(`Stop ${i + 1}`, [0.72, 0.6, 0.78, 0.66][i % 4], stone(i + 2), 0.35 + i * 0.05))
         .join('') +
       V.pebbles
         .map((p, i) => btn(`Pebble you dropped, ${i + 1}`, PACE[p.pace].w * p.size * 0.6, pebbleSvg(p), 0.7 + i * 0.06))
@@ -1445,11 +1446,10 @@ void main(){
     const fail = () => {
       st.textContent = 'Your browser blocked copying. Here’s your note to select: ' + text;
     };
-    navigator.clipboard
-      ? navigator.clipboard.writeText(text).then(() => {
-          st.textContent = 'Note copied. Paste it into a LinkedIn message.';
-        }, fail)
-      : fail();
+    if (!navigator.clipboard) return fail();
+    navigator.clipboard.writeText(text).then(() => {
+      st.textContent = 'Note copied. Paste it into a LinkedIn message.';
+    }, fail);
   });
 
   /* jar in the nav fills as you go down */

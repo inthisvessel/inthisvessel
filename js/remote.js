@@ -129,11 +129,10 @@
         const el = e.target,
           to = +el.dataset.count,
           suf = el.dataset.suffix || '',
-          pre = el.dataset.prefix || '',
           t0 = performance.now();
         const step = t => {
           const p = clamp((t - t0) / 1100, 0, 1);
-          el.textContent = pre + Math.round(to * (1 - Math.pow(1 - p, 3))) + suf;
+          el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))) + suf;
           if (p < 1) requestAnimationFrame(step);
         };
         requestAnimationFrame(step);
@@ -159,7 +158,7 @@
       ['outcome', 'Outcome'],
       ['tradeoff', 'Tradeoff accepted'],
     ];
-    let cur = 0,
+    let tab = 0,
       shown = 1;
     tabs.innerHTML = data
       .map(
@@ -167,27 +166,29 @@
           `<button type="button" role="tab" aria-selected="${i === 0}" data-i="${i}">0${i + 1} · ${d.short}</button>`,
       )
       .join('');
-    function draw() {
-      const d = data[cur];
-      body.innerHTML = `<div><div class="mono muted">Decision ${cur + 1} of ${data.length}</div><h3 style="margin-top:10px">${d.q}</h3>
+    function render() {
+      const d = data[tab];
+      body.innerHTML = `<div><div class="mono muted">Decision ${tab + 1} of ${data.length}</div><h3 style="margin-top:10px">${d.q}</h3>
       <div class="dec-ctrl"><button class="sbtn dark" type="button" data-a="next" ${shown >= 5 ? 'disabled' : ''}>Show next step →</button><button class="sbtn" type="button" data-a="all">Show all</button></div></div>
       <div class="steps">${labels.map(([k, l], i) => `<div class="stepx${i < shown ? ' on' : ''}${k === 'tradeoff' ? ' trade' : ''}"><small>${l}</small><p>${d[k]}</p></div>`).join('')}</div>`;
     }
     tabs.addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) return;
-      cur = +b.dataset.i;
+      tab = +b.dataset.i;
       shown = 1;
       tabs.querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', x === b));
-      draw();
+      render();
     });
     body.addEventListener('click', e => {
       const b = e.target.closest('[data-a]');
       if (!b) return;
       shown = b.dataset.a === 'all' ? 5 : Math.min(5, shown + 1);
-      draw();
+      render();
+      /* render() replaces the buttons, so hand keyboard focus to the new one */
+      body.querySelector(`[data-a="${shown < 5 ? b.dataset.a : 'all'}"]`).focus({ preventScroll: true });
     });
     if (reduce) shown = 5;
-    draw();
+    render();
   });
 })();
