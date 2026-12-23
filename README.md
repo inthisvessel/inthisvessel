@@ -26,6 +26,7 @@ Shared files:
 - **Job status** ("Open to roles in 2027"): search all `.html` files for `roles in 2027`. It appears twice in `index.html` and once in each other page's footer.
 - **Menu links:** the `<header class="nav">` block near the top of each of the four pages.
 - **A color:** the list at the top of `css/shared.css`.
+- **The fogged window:** the `id="how"` section in `index.html` holds the writing in the fog (`id="guess"`) and the four lines behind it. The evening lights are `LIGHTS` in `js/home.js`.
 - **What the pebbles say:** `GIFT`, `LINGER` and `seenList` in `js/home.js`.
 - **Things visitors can hand over:** `toys` in `js/home.js`.
 - **Resume layers:** the `id="resume"` section in `index.html`.

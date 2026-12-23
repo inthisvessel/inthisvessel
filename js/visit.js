@@ -4,7 +4,6 @@ window.Visit = (() => {
   const V = {
     time: {},
     read: {},
-    stages: new Set(),
     rules: [],
     pebbles: [],
     dropped: 0,
@@ -16,21 +15,20 @@ window.Visit = (() => {
     m1: 0,
     m2: 0,
     toys: [],
-    turned: 0,
+    wiped: false,
     days: 0,
     closed: 0,
   };
   const load = () => {
     try {
-      const s = JSON.parse(sessionStorage.getItem(KEY));
-      if (s) Object.assign(V, s, { stages: new Set(s.stages) });
+      Object.assign(V, JSON.parse(sessionStorage.getItem(KEY)));
     } catch {
       /* storage is blocked: the visit just stays on this page */
     }
   };
   const save = () => {
     try {
-      sessionStorage.setItem(KEY, JSON.stringify({ ...V, stages: [...V.stages] }));
+      sessionStorage.setItem(KEY, JSON.stringify(V));
     } catch {
       /* storage is blocked: the visit just stays on this page */
     }

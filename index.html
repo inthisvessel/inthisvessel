@@ -18,7 +18,7 @@
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#e8ebf1">
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..700&family=Reenie+Beanie&display=swap">
 <link rel="stylesheet" href="css/shared.css">
 <link rel="stylesheet" href="css/home.css">
 </head>
@@ -76,14 +76,22 @@
   </div>
 </section>
 
-<section class="how" id="how">
-  <div class="wrap">
-    <div class="intro"><h2>A behavioral design framework, tested in a real clinic.</h2>
-    <p>Four stages that loop: what I measure becomes the next thing I observe. Drag the float around the current to see each stage from the referral project at Mercy Health Center.</p></div>
-    <div class="how-grid">
-      <div class="ring" id="ring"><canvas aria-hidden="true"></canvas><p aria-hidden="true">Measure feeds the next round</p><div class="buoy" id="buoy" aria-hidden="true"></div><div role="tablist" aria-label="Framework stages" id="tabs"></div></div>
-      <div role="tabpanel" id="stagePanel" tabindex="0"></div>
-    </div>
+<section class="how plain" id="how">
+  <canvas id="street" aria-hidden="true"></canvas>
+  <div class="wrap saw">
+    <p id="guess" hidden>they probably just forgot</p>
+    <ul>
+      <li>18 offices gave me 18 different answers.</li>
+      <li>Everyone thought someone else was following up.</li>
+      <li>82 referrals stopped at the aid paperwork.</li>
+      <li>Not one had ever been marked finished.</li>
+    </ul>
+  </div>
+  <canvas id="mist" aria-hidden="true"></canvas>
+  <div class="wrap sill">
+    <h2>The first explanation is usually fog. Wipe the glass.</h2>
+    <p>Four things I noticed at the clinic.</p>
+    <button class="btn light" type="button" id="wipe">Wipe it clear</button>
   </div>
 </section>
 

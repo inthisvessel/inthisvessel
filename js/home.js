@@ -43,6 +43,35 @@
     return s;
   }
 
+  /* a fragment shader over a whole canvas; U stays empty when the browser has no WebGL */
+  function shader(cv, frag, names) {
+    const gl = cv.getContext('webgl', { premultipliedAlpha: true, antialias: false });
+    if (!gl) return {};
+    const add = (type, src) => {
+        const o = gl.createShader(type);
+        gl.shaderSource(o, src);
+        gl.compileShader(o);
+        gl.attachShader(pr, o);
+      },
+      pr = gl.createProgram();
+    add(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}');
+    add(gl.FRAGMENT_SHADER, frag);
+    gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return {};
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(pr, 'a');
+    gl.enableVertexAttribArray(a);
+    gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    return { gl, U: Object.fromEntries(names.map(n => [n, gl.getUniformLocation(pr, n)])) };
+  }
+  /* smooth noise for the water and the fog */
+  const NOISE = `float hs(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.35);return fract(p.x*p.y);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){return ns(p)*.55+ns(p*2.03+7.1)*.29+ns(p*4.1+3.7)*.16;}
+`;
+
   /* ---------- rim: a still pool seen from just above, with ink and pebbles ---------- */
   {
     const hero = $('#hero'),
@@ -82,10 +111,7 @@
       pebbles.forEach(p => (p.x *= W / ow));
     });
     const FS = `precision highp float;uniform vec2 R;uniform float L,B,T,D;uniform vec4 rip[${RIP}],ink[${INK}];uniform vec3 C;
-float hs(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.35);return fract(p.x*p.y);}
-float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
-float fb(vec2 p){return ns(p)*.55+ns(p*2.03+7.1)*.29+ns(p*4.1+3.7)*.16;}
-void main(){
+${NOISE}void main(){
  vec2 p=vec2(gl_FragCoord.x/D,R.y-gl_FragCoord.y/D);float nx=(p.x/R.x-.5)*2.03,e=sqrt(max(0.,1.-nx*nx));
  float sw=sin(p.x*.0042+T*.45)*3.5+sin(p.x*.0091-T*.31)*2.;
  float front=L+B*e+sw,back=L-B*e+sw*.4;
@@ -110,30 +136,7 @@ void main(){
  float wall=max(1.-smoothstep(.997,1.003,abs(nx)),smoothstep(h*.80,h*.99,p.y));
  gl_FragColor=vec4(col,1.)*smoothstep(back-1.,back+9.,p.y)*wall;
 }`;
-    const gl = gc.getContext('webgl', { premultipliedAlpha: true, antialias: false });
-    let U = null;
-    if (gl) {
-      const sh = (t, s) => {
-          const o = gl.createShader(t);
-          gl.shaderSource(o, s);
-          gl.compileShader(o);
-          return o;
-        },
-        pr = gl.createProgram();
-      gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'));
-      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
-      gl.linkProgram(pr);
-      if (gl.getProgramParameter(pr, gl.LINK_STATUS)) {
-        gl.useProgram(pr);
-        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-        const a = gl.getAttribLocation(pr, 'a');
-        gl.enableVertexAttribArray(a);
-        gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-        U = {};
-        for (const n of ['R', 'L', 'B', 'T', 'D', 'C', 'rip', 'ink']) U[n] = gl.getUniformLocation(pr, n);
-      }
-    }
+    const { gl, U } = shader(gc, FS, ['R', 'L', 'B', 'T', 'D', 'C', 'rip', 'ink']);
     if (U) hero.classList.remove('plain'); /* no WebGL: the pool is drawn in CSS instead */
     const pack = (a, n) => {
       const f = new Float32Array(n * 4);
@@ -902,148 +905,232 @@ void main(){
     });
   }
 
-  /* ---------- framework: carry the float around the current ---------- */
+  /* ---------- noticing: wipe a fogged window to read what was behind the first guess ---------- */
   {
-    const data = [
-      [
-        'Observe',
-        'Identify the friction',
-        'Go where the system meets real people.',
-        'There was no documented workflow to study, so I followed referrals end to end and called every specialist office we referred to, asking each the same four questions.',
-        'Contextual inquiry, process tracing, stakeholder calls',
-      ],
-      [
-        'Understand',
-        'Name the real problem',
-        'The cause, not the symptom.',
-        'Patients weren’t the problem. Five failures were: no shared mental model, one-size-fits-all packets, no tracking layer, unsupported patient effort, and no closure point.',
-        'Affinity mapping, journey mapping, root cause',
-      ],
-      [
-        'Design',
-        'Build with behavior',
-        'Fit how people actually think and act.',
-        'An SOP with a single accountable owner, a master tracker where every row carries a next action, tailored packets per specialist, and in-person help with applications.',
-        'Service design, SOPs, forcing functions',
-      ],
-      [
-        'Measure',
-        'Evaluate and refine',
-        'Make it survive without you.',
-        'Referral time fell from 12+ months to about 2 weeks. Daily triage and standing partner meetings kept the loop closing after the first push.',
-        'Outcome tracking, iteration, handoff',
-      ],
+    const FS = `precision highp float;uniform vec2 R;uniform float T,D;uniform sampler2D street,blur,mist;
+${NOISE}float fog(vec2 p){return texture2D(mist,p/R).r;}
+/* drops on the glass: xy is how the surface leans, z how much drop is here */
+vec3 drops(vec2 p,float s,float some){
+ vec2 q=p/s,id=floor(q);float size=.10+.24*hs(id+s+9.3);if(hs(id+s)>some)return vec3(0);
+ vec2 d=fract(q)-.5-(vec2(hs(id+2.1),hs(id+5.7))-.5)*.5;d+=(vec2(ns(q*2.),ns(q*2.+8.))-.5)*.07;
+ float on=smoothstep(size,size*.72,length(d));return vec3(d/size*on,on);}
+void main(){
+ vec2 p=vec2(gl_FragCoord.x/D,R.y-gl_FragCoord.y/D),x=vec2(2.,0.),y=vec2(0.,2.);
+ float f=fog(p);vec2 slope=vec2(fog(p+x)-fog(p-x),fog(p+y)-fog(p-y));
+ vec3 d=drops(p+vec2(4.,19.),78.,.15);if(d.z<.02)d=drops(p,34.,.26);if(d.z<.02)d=drops(p+vec2(13.,7.),17.,.24);
+ float on=d.z*smoothstep(.80,.97,f)*smoothstep(190.,260.,p.y)*smoothstep(110.,180.,R.y-p.y);
+ vec3 haze=mix(texture2D(blur,p/R).rgb,vec3(.56,.66,.785),.42)*(.94+.12*fb(p*.35)+.05*hs(p))+(fb(p*.004+vec2(T*.015,0.))-.5)*.10;
+ vec3 drop=texture2D(street,(p-d.xy*46.)/R).rgb;
+ float lean=dot(d.xy,vec2(-.45,-.8));vec2 glint=d.xy-vec2(-.34,-.44);
+ drop+=pow(max(0.,lean),2.)*.55-max(0.,-lean)*.10+.75*exp(-dot(glint,glint)*26.);
+ /* finger marks show the evening outside; only a real wipe is clear enough to read through */
+ vec3 col=mix(mix(texture2D(street,p/R).rgb,haze,smoothstep(.04,.90,f)),drop,on);float a=smoothstep(.04,.30,f);
+ /* water gathers along the edge of a wipe */
+ float rim=dot(slope,vec2(.35,.94));col+=rim*(rim>0.?.34:.16);a=max(a,min(1.,abs(rim)*.5));
+ /* the window melts into the sections above and below */
+ float edge=smoothstep(0.,90.,p.y)*smoothstep(0.,110.,R.y-p.y);
+ col=mix(vec3(.239,.353,.502),col,edge);a=mix(1.,a,edge);
+ gl_FragColor=vec4(clamp(col,0.,1.)*a,a);
+}`;
+    /* evening lights behind the glass: across, down, size, color, strength */
+    const LIGHTS = [
+      [0.08, 0.3, 74, '240,135,107', 0.55],
+      [0.17, 0.62, 46, '199,211,236', 0.5],
+      [0.3, 0.22, 38, '234,223,221', 0.5],
+      [0.42, 0.74, 88, '110,155,166', 0.5],
+      [0.55, 0.2, 56, '139,169,208', 0.6],
+      [0.67, 0.66, 60, '240,170,130', 0.5],
+      [0.78, 0.28, 92, '199,211,236', 0.42],
+      [0.9, 0.58, 70, '240,135,107', 0.5],
+      [0.95, 0.18, 40, '234,223,221', 0.5],
+      [0.6, 0.46, 34, '255,214,180', 0.4],
+      [0.24, 0.84, 52, '139,169,208', 0.5],
+      [0.84, 0.84, 44, '234,223,221', 0.4],
     ];
-    const ring = $('#ring'),
-      buoy = $('#buoy'),
-      panel = $('#stagePanel'),
-      spot = i => -Math.PI * 0.75 + (i * Math.PI) / 2;
-    $('#tabs').innerHTML = data
-      .map((d, i) => `<button type="button" role="tab" id="st${i}" aria-controls="stagePanel">${d[0]}</button>`)
-      .join('');
-    const tabs = $$('#tabs button');
-    let stage = -1,
-      A = spot(0),
-      goal = A,
-      flow = 0,
-      drag = false;
-    function show(i) {
-      if (i === stage) return;
-      stage = i;
-      const d = data[i];
-      tabs.forEach((t, j) => {
-        t.setAttribute('aria-selected', j === i);
-        t.tabIndex = j === i ? 0 : -1;
+    const sec = $('#how'),
+      glass = $('#mist'),
+      btn = $('#wipe');
+    const { gl, U } = shader(glass, FS, ['R', 'T', 'D', 'street', 'blur', 'mist']);
+    /* one texture slot for each picture the shader reads */
+    if (U)
+      ['street', 'blur', 'mist'].forEach((name, i) => {
+        gl.activeTexture(gl.TEXTURE0 + i);
+        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        for (const wrap of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+          gl.texParameteri(gl.TEXTURE_2D, wrap, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.uniform1i(U[name], i);
       });
-      panel.setAttribute('aria-labelledby', 'st' + i);
-      panel.innerHTML = `<h3>${d[1]}</h3><p class="q">${d[2]}</p><p>${d[3]}</p><p class="m">${d[4]}</p>`;
+    /* the fog itself: white is fogged, black is wiped */
+    const fog = document.createElement('canvas').getContext('2d'),
+      blur = document.createElement('canvas').getContext('2d');
+    let W = 1,
+      H = 1,
+      last = null,
+      drips = [],
+      sweep = null,
+      clear = false,
+      dirty = true;
+
+    function paintStreet(c, soft) {
+      const g = c.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#253c5b');
+      g.addColorStop(0.55, '#192944');
+      g.addColorStop(1, '#233956');
+      c.fillStyle = g;
+      c.fillRect(0, 0, W, H);
+      for (const [across, down, size, color, strength] of LIGHTS) {
+        const x = across * W,
+          y = down * H,
+          r = size * clamp(W / 1100, 0.6, 1.2) * (soft ? 1.7 : 1),
+          l = c.createRadialGradient(x, y, 0, x, y, r);
+        l.addColorStop(0, `rgba(${color},${strength * (soft ? 0.5 : 0.32)})`);
+        l.addColorStop(soft ? 0.4 : 0.86, `rgba(${color},${strength * (soft ? 0.3 : 0.4)})`);
+        l.addColorStop(1, `rgba(${color},0)`);
+        c.fillStyle = l;
+        c.fillRect(x - r, y - r, r * 2, r * 2);
+      }
     }
-    /* always travel with the current, so Measure flows on into Observe */
-    const sail = i => {
-      V.stages.add(i);
-      let d = (spot(i) - A) % TAU;
-      if (d < -0.01) d += TAU;
-      goal = A + d;
-      show(i);
-    };
-    const turn = (from, to) => {
-      let d = (to - from) % TAU;
-      if (d > Math.PI) d -= TAU;
-      if (d < -Math.PI) d += TAU;
-      return d;
-    };
-    const near = () => ((Math.round((A - spot(0)) / (Math.PI / 2)) % 4) + 4) % 4;
-    $('#tabs').addEventListener('click', e => {
-      const i = tabs.indexOf(e.target);
-      if (i >= 0) sail(i);
-    });
-    $('#tabs').addEventListener('keydown', e => {
-      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: 3, ArrowUp: 3 }[e.key];
-      if (d) {
-        e.preventDefault();
-        const i = (stage + d) % 4;
-        sail(i);
-        tabs[i].focus();
+    function picture(unit, src) {
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    }
+    function wipeAll(strength = 1) {
+      fog.fillStyle = `rgba(0,0,0,${strength})`;
+      fog.fillRect(0, 0, W, H);
+      dirty = true;
+    }
+    /* fog the window over and write the first guess on it with a finger */
+    function breathe() {
+      const size = clamp(W * 0.135, 76, 168),
+        lines = [''];
+      fog.fillStyle = '#fff';
+      fog.fillRect(0, 0, W, H);
+      fog.save();
+      fog.translate(W / 2, H / 2 + 20);
+      fog.rotate(-0.045);
+      fog.font = `${size}px "Reenie Beanie", cursive`;
+      fog.textAlign = 'center';
+      fog.textBaseline = 'middle';
+      fog.fillStyle = fog.strokeStyle = '#5c5c5c';
+      fog.lineWidth = size * 0.03;
+      fog.lineJoin = 'round';
+      for (const word of $('#guess').textContent.split(' ')) {
+        const longer = `${lines.at(-1)} ${word}`.trim();
+        if (fog.measureText(longer).width < W * 0.86) lines[lines.length - 1] = longer;
+        else lines.push(word);
       }
-    });
-    const ang = e => {
-      const b = ring.getBoundingClientRect();
-      return Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2);
-    };
-    buoy.addEventListener('pointerdown', e => {
-      drag = true;
-      buoy.setPointerCapture(e.pointerId);
-      e.preventDefault();
-    });
-    buoy.addEventListener('pointermove', e => {
-      if (!drag) return;
-      const d = turn(A, ang(e));
-      A += d;
-      flow = clamp(flow + d * 0.5, -2.5, 2.5);
-      V.turned += Math.abs(d);
-      V.stages.add(near());
-      show(near());
-    });
-    const drop = () => {
-      if (!drag) return;
-      drag = false;
-      goal = A + turn(A, spot(near()));
-    };
-    buoy.addEventListener('pointerup', drop);
-    buoy.addEventListener('pointercancel', drop);
-    const S = fit(ring.querySelector('canvas'));
-    const drift = Array.from({ length: 170 }, () => ({
-      a: Math.random() * TAU,
-      r: (Math.random() + Math.random() - 1) * 0.055,
-      l: 0.05 + Math.random() * 0.16,
-      s: 0.7 + Math.random() * 0.6,
-      o: 0.2 + Math.random() * 0.55,
-    }));
-    whileSeen(ring, (dt, t) => {
-      const { c, w, h } = S,
-        R = w * 0.335,
-        k = dt / 1000;
-      if (!drag) A = calm ? goal : A + (goal - A) * (1 - Math.exp(-k * 5));
-      flow *= 0.985;
-      c.clearRect(0, 0, w, h);
-      c.lineCap = 'round';
-      c.strokeStyle = 'rgba(139,169,208,.28)';
-      c.lineWidth = w * 0.13;
-      c.beginPath();
-      c.arc(w / 2, h / 2, R, 0, TAU);
-      c.stroke();
-      for (const p of drift) {
-        if (!calm) p.a += (0.22 + flow) * p.s * k;
-        c.strokeStyle = `rgba(230,240,255,${p.o})`;
-        c.lineWidth = 1.6;
-        c.beginPath();
-        c.arc(w / 2, h / 2, R + p.r * w, p.a, p.a + p.l * (1 + Math.abs(flow)));
-        c.stroke();
+      lines.forEach((line, i) => {
+        const y = (i - (lines.length - 1) / 2) * size * 0.78;
+        fog.fillText(line, 0, y);
+        fog.strokeText(line, 0, y);
+      });
+      fog.restore();
+      drips = [];
+      for (let i = 0; i < 5; i++) drip(W * (0.2 + 0.6 * Math.random()), H * 0.54, 13, H * (0.1 + Math.random() * 0.25));
+      dirty = true;
+    }
+    function drip(x, y, speed, length) {
+      if (!calm && drips.length < 26) drips.push({ x, y, speed, end: y + length, width: 3 + Math.random() * 4 });
+    }
+    function wipe(from, to) {
+      const r = clamp(W * 0.045, 30, 54),
+        far = Math.hypot(to[0] - from[0], to[1] - from[1]),
+        steps = Math.max(1, Math.ceil(far / (r * 0.22)));
+      for (let i = 0; i <= steps; i++) {
+        const x = from[0] + ((to[0] - from[0]) * i) / steps,
+          y = from[1] + ((to[1] - from[1]) * i) / steps,
+          g = fog.createRadialGradient(x, y, r * 0.55, x, y, r);
+        g.addColorStop(0, 'rgba(0,0,0,.95)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        fog.fillStyle = g;
+        fog.fillRect(x - r, y - r, r * 2, r * 2);
       }
-      const bob = calm ? 0 : Math.sin(t / 700) * 3;
-      buoy.style.transform = `translate(${w / 2 + Math.cos(A) * (R + bob)}px,${h / 2 + Math.sin(A) * (R + bob)}px)`;
+      if (Math.random() < far / 420) drip(to[0], to[1] + r * 0.8, 20 + Math.random() * 60, 60 + Math.random() * 190);
+      V.wiped = dirty = true;
+    }
+    /* the button's own wipe: back and forth down the window, then whatever is left lets go */
+    function sweepOn(dt) {
+      sweep.t += dt / 2.4;
+      if (sweep.t < 1) {
+        const rows = Math.ceil(H / 66),
+          row = Math.floor(sweep.t * rows),
+          part = sweep.t * rows - row,
+          to = [(row % 2 ? 1 - part : part) * W, (row + part * 0.6) * 66];
+        if (sweep.at) wipe(sweep.at, to);
+        sweep.at = to;
+      } else if (sweep.t < 1.6) wipeAll(Math.min(1, dt * 5));
+      else {
+        wipeAll();
+        sweep = null;
+      }
+    }
+
+    fit($('#street'), s => {
+      W = s.w;
+      H = s.h;
+      paintStreet(s.c);
+      if (!U) return;
+      const d = Math.min(devicePixelRatio || 1, 1.5);
+      glass.width = W * d;
+      glass.height = H * d;
+      gl.viewport(0, 0, glass.width, glass.height);
+      gl.uniform2f(U.R, W, H);
+      gl.uniform1f(U.D, glass.width / W);
+      for (const c of [fog, blur]) {
+        c.canvas.width = W / 1.5;
+        c.canvas.height = H / 1.5;
+        c.scale(1 / 1.5, 1 / 1.5);
+      }
+      paintStreet(blur, true);
+      picture(0, s.c.canvas);
+      picture(1, blur.canvas);
+      if (clear) wipeAll();
+      else breathe();
     });
-    show(0);
+    if (U) {
+      sec.classList.remove('plain');
+      /* write the guess again once its handwriting has loaded */
+      document.fonts.load('40px "Reenie Beanie"').then(() => clear || V.wiped || breathe());
+      sec.addEventListener('pointermove', e => {
+        const b = sec.getBoundingClientRect(),
+          to = [e.clientX - b.left, e.clientY - b.top];
+        if (last) wipe(last, to);
+        last = to;
+      });
+      for (const end of ['pointerleave', 'pointercancel']) sec.addEventListener(end, () => (last = null));
+      btn.addEventListener('click', () => {
+        clear = !clear;
+        btn.textContent = clear ? 'Breathe on it again' : 'Wipe it clear';
+        sweep = clear && !calm ? { t: 0 } : null;
+        if (!clear) breathe();
+        else if (calm) wipeAll();
+        V.wiped = true;
+      });
+      whileSeen(sec, (dt, t) => {
+        if (sweep) sweepOn(dt / 1000);
+        /* a drip only thins the fog, like a finger mark */
+        fog.globalCompositeOperation = 'darken';
+        fog.strokeStyle = '#5c5c5c';
+        fog.lineCap = 'round';
+        for (const p of drips) {
+          fog.lineWidth = p.width;
+          fog.beginPath();
+          fog.moveTo(p.x, p.y);
+          p.x += (Math.random() - 0.5) * 0.5;
+          p.y += (p.speed * dt * (0.4 + Math.random())) / 1000;
+          fog.lineTo(p.x, p.y);
+          fog.stroke();
+          dirty = true;
+        }
+        fog.globalCompositeOperation = 'source-over';
+        drips = drips.filter(p => p.y < p.end);
+        if (dirty) picture(2, fog.canvas);
+        dirty = false;
+        gl.uniform1f(U.T, calm ? 4 : (t / 1000) % 4000);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      });
+    }
   }
 
   /* ---------- tracker: quiet days are drawn as rising water ---------- */
@@ -1181,8 +1268,8 @@ void main(){
       [
         'Design it to outlast you.',
         'A fix that depends on one person isn’t a system. SOPs, a tracker and partner relationships kept referrals closing.',
-        '#how',
-        'See it in the framework',
+        '#try',
+        'See it in the tracker',
       ],
     ];
     const box = $('#rules');
@@ -1253,7 +1340,7 @@ void main(){
   const PLACE = {
     hero: 'at the surface',
     work: 'with the case studies',
-    how: 'on the framework',
+    how: 'at the fogged window',
     care: 'with the 214 referrals',
     try: 'at the tracker',
     booth: 'in the booth',
@@ -1357,7 +1444,7 @@ void main(){
       ['about', 'my whole story'],
     ])
       if (V.read[k] >= 0.9) t.push(`You read ${n} to the end.`);
-    if (V.stages.size) t.push('You followed the current around the framework.');
+    if (V.wiped) t.push('You wiped the glass to see what was behind the first guess.');
     if (V.closed) t.push(V.closed === 1 ? 'You got one patient seen.' : `You got ${V.closed} patients seen.`);
     if (V.rules.length) t.push(`You opened “${V.rules[V.rules.length - 1]}”`);
     return t.concat(V.toys.slice(1).map(x => `You also ${x}.`));
@@ -1371,7 +1458,7 @@ void main(){
     told = key;
     const hands =
       V.pebbles.length ||
-      V.stages.size ||
+      V.wiped ||
       V.lifted ||
       V.owner ||
       V.days ||
