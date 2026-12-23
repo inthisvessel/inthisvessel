@@ -29,7 +29,8 @@ Shared files:
 - **The fogged window:** the `id="how"` section in `index.html` holds the writing in the fog (`id="guess"`) and the four lines behind it. The evening lights are `LIGHTS` in `js/home.js`.
 - **What the pebbles say:** `GIFT`, `LINGER` and `seenList` in `js/home.js`.
 - **Things visitors can hand over:** `toys` in `js/home.js`.
-- **Resume layers:** the `id="resume"` section in `index.html`.
+- **Resume layers:** the `id="resume"` section in `index.html`. `--months` sets how thick a layer is. The same jobs appear in `about.html` under "The path".
+- **Resume PDF:** replace `jenny-negrete-resume.pdf`, keeping the file name.
 - **About cards:** `CARDS` in `js/about.js`.
 
 To preview on your computer, run `python3 -m http.server` in this folder and open `http://localhost:8000`.

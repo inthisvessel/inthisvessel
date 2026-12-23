@@ -979,10 +979,14 @@ h1 span {
 .resume .intro {
   margin-bottom: 110px;
 }
+.resume .intro .btn {
+  margin-top: 24px;
+}
 .layer {
   position: relative;
   background: var(--c);
-  padding: 28px 0 96px;
+  /* each month there adds to the layer */
+  padding: 28px 0 calc(72px + var(--months, 0) * 4px);
 }
 .layer svg {
   position: absolute;
@@ -1007,15 +1011,41 @@ h1 span {
   font-size: clamp(24px, 2.4vw, 32px);
   margin-bottom: 8px;
 }
-.layer h4 {
-  margin: 6px 0 6px;
-  font-size: 17px;
+.layer summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  border-bottom: 1px solid rgba(27, 35, 46, 0.3);
   font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.layer summary::-webkit-details-marker {
+  display: none;
+}
+.layer summary::after {
+  content: '+';
+  font: 500 26px/1 var(--display);
+  transition: rotate 0.2s ease-out;
+}
+.layer [open] summary::after {
+  rotate: 45deg;
 }
 .layer ul {
-  list-style: none;
-  margin: 0;
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 0;
   padding: 0;
+  list-style: none;
+}
+.layer details a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  font-weight: 600;
 }
 .layer.end {
   padding: 0;
