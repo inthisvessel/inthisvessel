@@ -1,4 +1,4 @@
-/* The case studies and About: a hero that holds the visitor's pebbles, and a tally of what they carry to the base. */
+/* The case studies: a hero that holds the visitor's pebbles, and a tally of what they carry to the base. */
 {
   const { V, PACE, wearPebble, pebbleSvg, keep, stone } = Visit;
   const $ = s => document.querySelector(s),
@@ -6,7 +6,7 @@
     TAU = Math.PI * 2;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hero = $('.depth'),
-    page = hero.dataset.page; /* care, booth or about: the same names the homepage uses */
+    page = hero.dataset.page; /* care or booth: the same names the homepage uses */
 
   setInterval(() => {
     if (!document.hidden) V.time[page] = (V.time[page] || 0) + 0.5;
@@ -42,7 +42,7 @@
     function make(p, u) {
       return { p, u, path: new Path2D(p.d), gleam: new Path2D(p.shine), y: null, vy: 1, a: 0, still: true };
     }
-    const N = { care: 26, booth: 46, about: 34 }[page],
+    const N = { care: 26, booth: 46 }[page],
       bits = Array.from({ length: N }, () => ({
         x: Math.random(),
         y: Math.random(),
@@ -68,7 +68,7 @@
         const x = b.x * W + b.dx,
           y = b.y * H + b.dy;
         if (!calm) {
-          b.y += { care: 0.00022, booth: -0.00007, about: -0.0006 }[page] * b.s * k;
+          b.y += { care: 0.00022, booth: -0.00007 }[page] * b.s * k;
           b.x += Math.sin(t / 1700 + b.r) * 0.00012 * k;
           if (b.y > 1.05) b.y = -0.05;
           if (b.y < -0.05) b.y = 1.05;
@@ -93,15 +93,9 @@
           c.restore();
         } else {
           c.beginPath();
-          c.arc(x, y, (page === 'about' ? 5 : 1.6) * b.s, 0, TAU);
-          if (page === 'about') {
-            c.strokeStyle = `rgba(230,244,248,${(0.4 * b.o).toFixed(3)})`;
-            c.lineWidth = 1.3;
-            c.stroke();
-          } else {
-            c.fillStyle = `rgba(255,214,180,${(0.4 * b.o).toFixed(3)})`;
-            c.fill();
-          }
+          c.arc(x, y, 1.6 * b.s, 0, TAU);
+          c.fillStyle = `rgba(255,214,180,${(0.4 * b.o).toFixed(3)})`;
+          c.fill();
         }
       }
       const unit = clamp(W / 1440, 0.55, 1) * 0.8;
@@ -217,7 +211,7 @@
   }
 
   /* ---------- carried to the base ---------- */
-  const PAGES = ['care', 'booth', 'about'];
+  const PAGES = ['care', 'booth'];
   function tally() {
     const read = PAGES.filter(k => V.read[k] >= 0.9),
       n = V.pebbles.length + read.length;

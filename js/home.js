@@ -1441,7 +1441,6 @@ void main(){
     for (const [k, n] of [
       ['care', 'the care gap study'],
       ['booth', 'the remote study'],
-      ['about', 'my whole story'],
     ])
       if (V.read[k] >= 0.9) t.push(`You read ${n} to the end.`);
     if (V.wiped) t.push('You wiped the glass to see what was behind the first guess.');
@@ -1548,6 +1547,7 @@ void main(){
       care: '#work',
       try: '#work',
       booth: '#work',
+      about: '#about',
       resume: '#resume',
       base: '#contact',
     };
